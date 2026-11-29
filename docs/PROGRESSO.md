@@ -4,6 +4,7 @@
 
 ## Feito
 - **Fase 0 a Fase 3:** concluídas na branch `docs/revisao-v2`.
+- **Intervenções humanas:** registradas em [prompts-fase4.md](_entradas/prompts-fase4.md).
 - **Fase 4 (Tasks 1 e 2):** `.venv`, `backend/requirements.txt`, `.gitignore`, `.env.example`, `backend/data/catalogo.json`, `backend/app/models.py`, `backend/app/rules.py`, `backend/tests/test_rules.py` e pasta `backend/eval/`.
 - **Fase 4 (Task 3, commit `f7c5541`):**
   - Implementado proxy FastAPI (`backend/app/config.py`, `backend/app/gemini_client.py`, `backend/app/main.py`) com validação de consentimento, MIME e tamanho (`<= 5 MB`), descarte em RAM após chamada ao VLM e erros explícitos (`400`, `413`, `422`, `502`, `503`, `504`).
