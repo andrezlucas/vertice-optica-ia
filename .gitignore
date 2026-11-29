@@ -1,0 +1,22 @@
+# Ambiente Python e segredos
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Cache e testes Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Fotos com consentimento para avaliacao (nunca subir ao Git)
+backend/eval/fotos/*
+!backend/eval/fotos/.gitkeep
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
