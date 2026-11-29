@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager, nullcontext
+import logging
 from typing import Any, Iterator, Optional
 import uuid
 
@@ -10,6 +11,8 @@ from langfuse import get_client, propagate_attributes
 
 from backend.app.config import Settings
 from backend.app.gemini_client import UsageMeta
+
+logger = logging.getLogger(__name__)
 
 
 class _NoOpSpan:
@@ -38,6 +41,10 @@ class TelemetryClient:
         """Inicializa cliente real apenas quando chaves Langfuse estao presentes."""
         if settings.langfuse_public_key and settings.langfuse_secret_key:
             return cls(langfuse_client=get_client(), enabled=True)
+        logger.warning(
+            "Chaves do Langfuse ausentes (LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY); "
+            "aplicacao iniciada sem envio de traces ao Langfuse."
+        )
         return cls(langfuse_client=None, enabled=False)
 
     @contextmanager

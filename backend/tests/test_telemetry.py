@@ -2,11 +2,13 @@
 
 from contextlib import contextmanager
 import json
+import logging
 from typing import Any, Generator
 
 from fastapi.testclient import TestClient
 import pytest
 
+from backend.app.config import Settings
 from backend.app.gemini_client import GeminiClientError
 from backend.app.main import app, get_gemini_dependency, get_telemetry_dependency
 from backend.app.models import FormatoRosto
@@ -163,3 +165,25 @@ def test_feedback_endpoint_envia_user_satisfaction_ao_langfuse(
             "comment": None,
         }
     ]
+
+
+def test_sem_chaves_langfuse_emite_aviso_explicito_e_app_sobe(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    settings = Settings(
+        gemini_api_key="",
+        gemini_model="gemini-2.5-flash",
+        langfuse_public_key="",
+        langfuse_secret_key="",
+        langfuse_base_url="https://cloud.langfuse.com",
+        demo_mode_allowed=True,
+    )
+    with caplog.at_level(logging.WARNING):
+        telemetry = TelemetryClient.from_settings(settings)
+
+    assert telemetry.enabled is False
+    assert any("Chaves do Langfuse ausentes" in rec.message for rec in caplog.records)
+
+    client = TestClient(app)
+    resp = client.get("/health")
+    assert resp.status_code == 200
