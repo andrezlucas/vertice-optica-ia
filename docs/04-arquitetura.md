@@ -1,177 +1,121 @@
-# 02. Arquitetura do Sistema, Contratos e Observabilidade
+# 04. Arquitetura do Sistema, Contratos e Orçamento
 
-Este documento detalha a arquitetura técnica híbrida, o fluxo de processamento, os contratos de dados e a instrumentação de observabilidade com **Langfuse**.
+Este documento define a arquitetura simplificada da revisão v2 (`DEC-05`), os contratos HTTP/JSON, o proxy de IA no backend, o orçamento de latência e o custo estimado com base na documentação oficial consultada em `29/11/2026`.
 
 ---
 
-## 1. Visão Geral da Arquitetura Híbrida
+## 1. Visão Geral da Arquitetura (Sem Banco de Dados)
 
-Para equilibrar custo operacional, velocidade de resposta (meta `< 8s` no p95) e qualidade consultiva, o sistema adota uma arquitetura em quatro estágios:
-
-```text
-+-----------------------------------------------------------------------+
-|                     FRONTEND (Next.js / Mobile-First)                 |
-|        [1. Consentimento] -> [2. Selfie Frontal] -> [3. Quiz]         |
-+-----------------------------------+-----------------------------------+
-                                    | HTTPS (Multipart / Base64 em RAM)
-                                    v
-+-----------------------------------------------------------------------+
-|                     BACKEND API (Python + FastAPI)                    |
-|                                                                       |
-|  +-----------------------------------------------------------------+  |
-|  | Estágio 1: Pré-Validação Local (MediaPipe Face Detection)       |  |
-|  | - Verifica presença de 1 rosto, ângulo e iluminação             |  |
-|  | - Rejeita fotos inválidas sem gastar tokens de IA               |  |
-|  +--------------------------------+--------------------------------+  |
-|                                   | Imagem Válida                     |
-|                                   v                                   |
-|  +-----------------------------------------------------------------+  |
-|  | Estágio 2: Extração Facial Estruturada (VLM Multimodal)         |  |
-|  | - Gemini 2.5 Flash / GPT-4o com Structured Output (JSON Schema) |  |
-|  | - Descarta a imagem da memória RAM imediatamente após leitura   |  |
-|  +--------------------------------+--------------------------------+  |
-|                                   | JSON de Atributos Faciais         |
-|                                   v                                   |
-|  +-----------------------------------------------------------------+  |
-|  | Estágio 3: Motor de Matching Determinístico (PostgreSQL)        |  |
-|  | - Filtra estoque ativo da ótica por regras ópticas e visagismo  |  |
-|  | - Ranqueia e seleciona os Top 3 SKUs                            |  |
-|  +--------------------------------+--------------------------------+  |
-|                                   | Top 3 Armações Reais              |
-|                                   v                                   |
-|  +-----------------------------------------------------------------+  |
-|  | Estágio 4: Gerador de Argumento Consultivo (LLM)                |  |
-|  | - Redige explicação personalizada conectando rosto + armação    |  |
-|  +-----------------------------------------------------------------+  |
-+-----------------------------------+-----------------------------------+
-                                    |
-          +-------------------------+-------------------------+
-          |                                                   |
-          v                                                   v
-+-------------------+                               +-------------------+
-|    PostgreSQL     |                               |     Langfuse      |
-| (Catálogo & Logs) |                               | (Traces & Costs)  |
-+-------------------+                               +-------------------+
+```mermaid
+flowchart LR
+  U["Navegador (4 Etapas + Modo Demo)"] -->|HTTPS JSON| API["FastAPI Backend Proxy"]
+  API -->|1. Valida entrada e imagem em RAM| VLM["VLM API (Gemini via .env)"]
+  VLM -->|JSON facial validado por Pydantic| API
+  API -->|2. Filtra e pontua Top 1-3| ENG["Motor de Regras Puro"]
+  CAT["/backend/data/catalogo.json"] --> ENG
+  ENG -->|Top 1-3 SKUs reais| API
+  API -->|3. Redige justificativas| LLM["LLM Texto (Gemini via .env)"]
+  API -->|Trace, Spans, Generation, Score| LF["Langfuse Cloud/Server"]
 ```
 
----
-
-## 2. Decisão Arquitetural: GenAI vs. Modelo de Classificação
-
-| Critério | Modelo de Classificação Dedicado | GenAI Multimodal (Structured Output) | Decisão Adotada |
-| :--- | :--- | :--- | :--- |
-| **Tempo para MVP** | Alto (exige coleta, rotulagem de milhares de fotos e treinamento). | Imediato (via engenharia de prompt e validação de esquema). | **GenAI Multimodal** para análise facial e consultoria. |
-| **Custo por Requisição** | Baixo em escala massiva, mas exige servidor com GPU/CPU dedicada. | Pay-per-use (fração de centavo por imagem analisada). | **MediaPipe local** na entrada para bloquear fotos inválidas a custo zero. |
-| **Explicabilidade** | Entrega apenas rótulo seco (ex.: `rosto_redondo`). | Explica a harmonia entre sobrancelhas, ponte nasal e maxilar. | **Arquitetura Híbrida** (IA interpreta + Banco filtra estoque real). |
+- **Segurança de chaves:** nenhuma chave de API (`GEMINI_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`) fica no navegador. Todas residem em `.env` no servidor (`.env.example` versionado e `.env` no `.gitignore`).
+- **Efemeridade em RAM:** os bytes da imagem são mantidos apenas em variáveis locais na requisição, descartadas ao fim da chamada visual (`Estágio 1`).
 
 ---
 
-## 3. Contratos de Dados (JSON Schemas)
+## 2. Contratos de API e JSON
 
-### 3.1. Saída Estruturada da Análise Facial (Estágio 2)
-O modelo multimodal é forçado a responder estritamente neste formato via `response_schema` (Pydantic):
-
+### 2.1. `POST /api/v1/recomendar` (Requisição)
 ```json
 {
+  "lgpd_aceito": true,
+  "imagem_base64": "<base64_sem_prefixo_data_url>",
+  "imagem_mime_type": "image/jpeg",
+  "quiz": {
+    "estilo": "moderno",
+    "uso": "grau",
+    "faixa_grau": "leve_medio",
+    "tipo_lente": "visao_simples",
+    "material_preferido": "acetato"
+  }
+}
+```
+
+### 2.2. Saída Estruturada da Análise Facial (`Estágio 1`, Pydantic)
+```json
+{
+  "rosto_valido": true,
+  "motivo_invalido": "",
   "formato_rosto": "quadrado",
   "largura_aparente": "media",
   "altura_ponte_nasal": "media",
-  "subtom_pele": "quente",
-  "usa_oculos_escuros": false,
-  "observacoes_visagismo": "Linha do maxilar bem definida e testa proporcional, favorecendo armações com curvas suaves."
+  "observacoes_visagismo": "Maxilar marcado e testa proporcional."
 }
 ```
+*(Sem `subtom_pele`, conforme `DEC-02 [PROVISÓRIA]`.)*
 
-### 3.2. Resposta Final da API (`POST /api/v1/recomendar`)
-
+### 2.3. `POST /api/v1/recomendar` (Resposta HTTP `200`)
 ```json
 {
-  "trace_id": "lf-trace-98a7bc65",
+  "trace_id": "a1b2c3d4e5f6...",
   "perfil_facial": {
     "formato_rosto": "quadrado",
-    "resumo_consultoria": "Traços marcantes que ganham equilíbrio e leveza com linhas arredondadas ou ovais."
+    "largura_aparente": "media",
+    "altura_ponte_nasal": "media",
+    "resumo_consultoria": "Linhas arredondadas ou ovais equilibram os ângulos do rosto."
   },
   "recomendacoes": [
     {
-      "sku": "OTICA-042",
-      "nome": "Urban Round Acetato Tartaruga",
-      "marca": "Essence Eyewear",
-      "preco": 489.90,
-      "imagem_url": "https://cdn.loja.com/armacao-042.jpg",
-      "match_percentual": 96,
-      "justificativa": "O aro arredondado suaviza os ângulos do seu maxilar, enquanto o tom tartaruga harmoniza com seu subtom de pele quente."
+      "sku": "OP-101",
+      "nome": "Milano Round Acetato",
+      "marca": "Ray-Ban",
+      "categoria": "grau",
+      "formato_armacao": "redonda",
+      "material": "acetato",
+      "tipo_aro": "fechado",
+      "altura_aro_mm": 41,
+      "suporta_grau_alto": true,
+      "cor_armacao": "Tartaruga Clássico",
+      "cor_hex": "#5C3A21",
+      "preco": 549.9,
+      "estoque": 6,
+      "match_percentual": 100,
+      "justificativa": "O aro redondo em acetato suaviza os ângulos do maxilar e atende ao seu estilo."
     }
-  ]
+  ],
+  "aviso_pool_reduzido": null
 }
 ```
 
----
-
-## 4. Modelagem Inicial do Banco de Dados (PostgreSQL)
-
-```sql
-CREATE TABLE lojas (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    nome VARCHAR(120) NOT NULL,
-    slug VARCHAR(80) UNIQUE NOT NULL,
-    ativo BOOLEAN DEFAULT TRUE,
-    criado_em TIMESTAMP DEFAULT NOW()
-);
-
-CREATE TABLE armacoes (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    loja_id UUID REFERENCES lojas(id) ON DELETE CASCADE,
-    sku VARCHAR(60) NOT NULL,
-    nome VARCHAR(150) NOT NULL,
-    marca VARCHAR(80),
-    categoria VARCHAR(20) CHECK (categoria IN ('grau', 'solar')),
-    formato_armacao VARCHAR(30) NOT NULL, -- redonda, quadrada, retangular, aviador, gatinho, oval
-    material VARCHAR(30) NOT NULL,        -- acetato, metal, titânio, misto
-    estilo VARCHAR(30) NOT NULL,          -- classico, moderno, discreto, ousado
-    altura_aro_mm INTEGER,
-    suporta_grau_alto BOOLEAN DEFAULT TRUE,
-    preco NUMERIC(10, 2) NOT NULL,
-    estoque INTEGER NOT NULL DEFAULT 0,
-    imagem_url TEXT NOT NULL,
-    ativo BOOLEAN DEFAULT TRUE
-);
-
-CREATE TABLE recomendacoes_metricas (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    loja_id UUID REFERENCES lojas(id),
-    trace_id VARCHAR(100) UNIQUE NOT NULL,
-    formato_rosto_detectado VARCHAR(30),
-    faixa_grau VARCHAR(30),
-    feedback_usuario SMALLINT, -- 1 (Gostei), 0 (Não curti), NULL (Sem voto)
-    criado_em TIMESTAMP DEFAULT NOW()
-);
-```
+### 2.4. Demais Endpoints
+- **`GET /api/v1/catalogo`:** retorna a lista validada das 24 armações de `/backend/data/catalogo.json`.
+- **`POST /api/v1/feedback`:** recebe `{"trace_id": "...", "score": 0 | 1}` e envia o score `user_satisfaction` ao Langfuse.
+- **Erros (`400`, `413`, `422`, `502`, `503`, `504`):** retornam `{"error_code": "...", "detail": "...", "trace_id": "..."}`.
 
 ---
 
-## 5. Observabilidade e Gestão de Prompts com Langfuse
+## 3. Orçamento de Latência (Meta `< 8.000 ms`)
 
-Toda requisição ao endpoint de recomendação abre um **Trace** no Langfuse para garantir visibilidade técnica e financeira:
-
-1. **Trace Principal (`consultoria_visagismo`):** Identificado por `loja_id` e `session_id`.
-2. **Span `validacao_mediapipe`:** Mede latência da pré-checagem e contabiliza taxa de rejeição por qualidade de imagem.
-3. **Generation `extracao_facial_vlm`:** Registra versão do prompt (gerenciado via **Langfuse Prompt Management**), tokens de entrada/saída, custo estimado em USD e latência do provedor.
-4. **Span `matching_estoque`:** Registra quantos itens do catálogo passaram pelos filtros técnicos e quais SKUs foram selecionados.
-5. **Generation `geracao_justificativa`:** Registra o texto consultivo final gerado para o cliente.
-6. **Coleta de Feedback (`POST /api/v1/feedback`):** Quando o cliente clica em "Gostei" ou "Não curti" na interface, o backend envia `langfuse.score(trace_id=trace_id, name="user_satisfaction", value=1)` para correlacionar prompts e modelos com a aprovação real do usuário.
+| Estágio | Responsabilidade | Orçamento Alvo |
+| :--- | :--- | :--- |
+| **0. Validação local** | Validação Pydantic, MIME e tamanho (`<= 5 MB`) em RAM | `< 50 ms` `[PREMISSA]` |
+| **1. Extração facial (VLM)** | Chamada multimodal com schema estrito + descarte de imagem | `1.500 a 3.500 ms` `[PREMISSA]` |
+| **2. Motor determinístico** | Filtros ópticos (`RN01` a `RN04`), matriz e score (`RN05`, `RN06`) | `< 10 ms` `[PREMISSA]` |
+| **3. Justificativas (LLM)** | Redação personalizada apenas sobre os 1 a 3 SKUs eleitos | `800 a 1.800 ms` `[PREMISSA]` |
+| **4. Telemetria Langfuse** | Envio de trace/spans/generation (flush não bloqueante) | `< 200 ms` `[PREMISSA]` |
+| **Total esperado** | **Fluxo completo ponta a ponta** | **`~2,5s a 5,5s`** |
 
 ---
 
-## 6. System Prompt Base (Extração Facial)
+## 4. Modelo, Disponibilidade e Custo por Análise
 
-```text
-Você é um especialista sênior em visagismo óptico e consultoria de estilo facial.
-Analise a imagem frontal enviada pelo cliente e extraia EXCLUSIVAMENTE os atributos geométricos solicitados no esquema JSON.
+Na consulta à documentação oficial da Google Gemini API (`ai.google.dev`, acesso em `29/11/2026`):
+- **`gemini-2.5-flash`:** entrada (texto/imagem) a `US$ 0.30 / 1M` tokens e saída (incluindo thinking) a `US$ 2.50 / 1M` tokens.
+- **`gemini-2.5-flash-lite`:** entrada a `US$ 0.10 / 1M` tokens e saída a `US$ 0.40 / 1M` tokens.
+- **Disponibilidade:** a série `2.5` no Google AI Studio passou a ser restrita a contas com uso prévio ativo, com direcionamento oficial para séries mais novas (`Gemini 3.x / 3.5 / 3.8 Flash` e `Flash-Lite`). Por isso, o identificador do modelo fica configurável em `GEMINI_MODEL` no `.env`.
+- **Custo estimado por análise:** usando como referência a tabela pública do `gemini-2.5-flash` com estimativa de `1.200` tokens de entrada e `250` tokens de saída nas duas chamadas `[PREMISSA]`, o custo é de aproximadamente **`US$ 0.00099`** por requisição (`(1200 * 0.30 + 250 * 2.50) / 1.000.000`). O cálculo do protótipo antigo (`$0.35 / 1M` unificado) estava incorreto por não separar entrada e saída.
 
-Diretrizes obrigatórias:
-1. Baseie-se apenas nas proporções visíveis na imagem (largura da testa, maçãs do rosto, linha do maxilar e altura da ponte nasal).
-2. Não faça inferências sobre idade, gênero, etnia ou dados pessoais sensíveis.
-3. Caso a iluminação dificulte a leitura do subtom de pele, retorne "neutro".
-4. Se a pessoa estiver usando óculos escuros que cubram os olhos, marque "usa_oculos_escuros": true.
-5. Mantenha o campo "observacoes_visagismo" técnico, acolhedor e objetivo, em no máximo 2 frases curtas.
-```
+---
+
+## 5. Fontes Consultadas
+- Google AI for Developers (`ai.google.dev`), documentação oficial de modelos e preços da Gemini API, acesso em `29/11/2026`.
