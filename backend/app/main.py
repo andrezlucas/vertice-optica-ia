@@ -9,7 +9,7 @@ import time
 from typing import Optional
 import uuid
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 
 from backend.app.config import Settings, get_settings
@@ -21,8 +21,13 @@ from backend.app.gemini_client import (
 )
 from backend.app.models import (
     Armacao,
+    AlturaPonteNasal,
+    DemoRequest,
+    DemoResponse,
     ErrorResponse,
     FeedbackRequest,
+    FormatoRosto,
+    LarguraAparente,
     PerfilFacialResponse,
     RecomendacaoItemResponse,
     RecomendarRequest,
@@ -401,3 +406,50 @@ def registrar_feedback(
         "value": req.score,
         "langfuse_enabled": telemetry.enabled,
     }
+
+
+@app.post("/api/v1/demo", response_model=DemoResponse)
+def resultado_demo(
+    req: DemoRequest,
+    settings: Settings = Depends(get_settings),
+    catalogo: list[Armacao] = Depends(get_catalogo_dependency),
+) -> DemoResponse:
+    """Gera um exemplo deterministico sem imagem, IA, trace ou telemetria."""
+    if not settings.demo_mode_allowed:
+        raise HTTPException(
+            status_code=403,
+            detail="Modo Demo desativado pela configuracao do servidor.",
+        )
+
+    resultado = recomendar_armacoes(catalogo, FormatoRosto.OVAL, req.quiz)
+    recomendacoes = [
+        RecomendacaoItemResponse(
+            sku=ranqueada.armacao.sku,
+            nome=ranqueada.armacao.nome,
+            marca=ranqueada.armacao.marca,
+            categoria=ranqueada.armacao.categoria,
+            formato_armacao=ranqueada.armacao.formato_armacao,
+            material=ranqueada.armacao.material,
+            tipo_aro=ranqueada.armacao.tipo_aro,
+            altura_aro_mm=ranqueada.armacao.altura_aro_mm,
+            suporta_grau_alto=ranqueada.armacao.suporta_grau_alto,
+            cor_armacao=ranqueada.armacao.cor_armacao,
+            cor_hex=ranqueada.armacao.cor_hex,
+            preco=ranqueada.armacao.preco,
+            estoque=ranqueada.armacao.estoque,
+            match_percentual=ranqueada.score_total,
+            detalhe_score=ranqueada.detalhe_score,
+            justificativa="Justificativa ilustrativa do Modo Demo.",
+        )
+        for ranqueada in resultado.recomendacoes
+    ]
+    return DemoResponse(
+        perfil_facial=PerfilFacialResponse(
+            formato_rosto=FormatoRosto.OVAL,
+            largura_aparente=LarguraAparente.MEDIA,
+            altura_ponte_nasal=AlturaPonteNasal.MEDIA,
+            resumo_consultoria="Perfil facial fixo apresentado apenas como exemplo.",
+        ),
+        recomendacoes=recomendacoes,
+        aviso_pool_reduzido=resultado.aviso_pool_reduzido,
+    )

@@ -180,6 +180,12 @@ class RecomendarRequest(BaseModel):
     quiz: QuizInput
 
 
+class DemoRequest(BaseModel):
+    """Preferencias de entrada para o resultado demonstrativo sem imagem."""
+
+    quiz: QuizInput
+
+
 class PerfilFacialResponse(BaseModel):
     """Perfil facial exposto na resposta HTTP (sem subtom_pele)."""
 
@@ -214,6 +220,14 @@ class RecomendarResponse(BaseModel):
     """Resposta final de POST /api/v1/recomendar."""
 
     trace_id: str
+    perfil_facial: PerfilFacialResponse
+    recomendacoes: list[RecomendacaoItemResponse]
+    aviso_pool_reduzido: Optional[str] = None
+
+
+class DemoResponse(BaseModel):
+    """Resultado ilustrativo sem trace, imagem ou chamada a provedor externo."""
+
     perfil_facial: PerfilFacialResponse
     recomendacoes: list[RecomendacaoItemResponse]
     aviso_pool_reduzido: Optional[str] = None

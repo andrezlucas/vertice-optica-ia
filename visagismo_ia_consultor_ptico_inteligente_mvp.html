@@ -93,6 +93,9 @@
 
       <!-- Botões Discretos para Demonstração Técnica -->
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="demoModeToggle" type="button" aria-pressed="false" onclick="toggleDemoMode()" class="tactile-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#F8F9FA] hover:bg-[#E2E8F0]/70 text-[#1E293B] border border-[#E2E8F0] disabled:opacity-40 disabled:cursor-not-allowed">
+          Modo Demo: desativado
+        </button>
         <button id="btnOpenCatalog" type="button" onclick="openModal('modalCatalog')" class="hidden tactile-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#F8F9FA] hover:bg-[#E2E8F0]/70 text-[#1E293B] border border-[#E2E8F0] flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5 text-[#64748B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="3" width="7" height="7" rx="1"></rect>
@@ -107,11 +110,14 @@
 
     <!-- Barra de Progresso do Wizard -->
     <div class="max-w-lg mx-auto px-4 pb-2.5">
+      <div id="demoModeBanner" role="status" aria-live="polite" class="hidden mb-2 px-3 py-2 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold">
+        Resultado de exemplo (Modo Demo)
+      </div>
       <div class="flex items-center justify-between text-[11px] text-[#64748B] mb-1">
         <span id="stepLabel" class="font-medium text-[#1E293B]">Etapa 1 de 4: Privacidade e Início</span>
         <span id="stepPercent" class="font-semibold text-[#0D9488]">25%</span>
       </div>
-      <div class="w-full h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
+      <div id="progressBarTrack" role="progressbar" aria-label="Progresso da consultoria" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" class="w-full h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
         <div id="progressBar" class="h-full bg-[#0D9488] rounded-full transition-all duration-300" style="width: 25%"></div>
       </div>
     </div>
@@ -272,7 +278,7 @@
           </div>
 
           <!-- Vídeo ao Vivo da Câmera Frontal -->
-          <video id="cameraVideo" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
+          <video id="cameraVideo" aria-label="Pré-visualização da câmera frontal" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
 
           <!-- HUD Superior Flutuante no Visor -->
           <div id="cameraViewfinderHud" class="hidden absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
@@ -289,7 +295,7 @@
           </div>
 
           <!-- Aviso Discreto Dentro do Visor -->
-          <div id="cameraNoticeToast" class="hidden absolute bottom-3 left-3 right-3 z-20 px-3 py-2 rounded-xl bg-[#0F172A]/90 text-white text-[11px] text-center border border-white/15 shadow-lg"></div>
+          <div id="cameraNoticeToast" role="status" aria-live="polite" class="hidden absolute bottom-3 left-3 right-3 z-20 px-3 py-2 rounded-xl bg-[#0F172A]/90 text-white text-[11px] text-center border border-white/15 shadow-lg"></div>
 
           <!-- Preview da Foto Capturada ou Enviada -->
           <img id="photoPreview" alt="Pré-visualização do rosto" class="hidden w-full h-full object-cover">
@@ -379,7 +385,7 @@
     <section id="step-3" class="hidden space-y-5">
       <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-5 shadow-sm space-y-5">
         <div class="flex items-center justify-between">
-          <button type="button" onclick="goToStep(2)" class="tactile-btn text-xs font-medium text-[#64748B] hover:text-[#0F172A] flex items-center gap-1 py-1">
+          <button type="button" onclick="goToStep(appState.demoMode ? 1 : 2)" class="tactile-btn text-xs font-medium text-[#64748B] hover:text-[#0F172A] flex items-center gap-1 py-1">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M15 18l-6-6 6-6"></path>
             </svg>
@@ -398,7 +404,7 @@
           <label class="block font-heading font-semibold text-sm text-[#0F172A]">
             1. Qual seu estilo principal?
           </label>
-          <div class="grid grid-cols-2 gap-2" data-quiz-group="estilo">
+          <div role="group" aria-label="Estilo principal" class="grid grid-cols-2 gap-2" data-quiz-group="estilo">
             <button type="button" onclick="selectChip('estilo', 'classico', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
               <span class="block font-semibold">Clássico</span>
               <span class="text-[11px] text-[#64748B]">Atemporal e elegante</span>
@@ -423,7 +429,7 @@
           <label class="block font-heading font-semibold text-sm text-[#0F172A]">
             2. Qual será o uso?
           </label>
-          <div class="grid grid-cols-2 gap-2" data-quiz-group="uso">
+          <div role="group" aria-label="Uso dos óculos" class="grid grid-cols-2 gap-2" data-quiz-group="uso">
             <button type="button" onclick="selectChip('uso', 'grau', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
               <span class="block font-semibold">Grau</span>
             </button>
@@ -438,7 +444,7 @@
           <label class="block font-heading font-semibold text-sm text-[#0F172A]">
             3. Qual é a faixa do grau?
           </label>
-          <div class="grid grid-cols-2 gap-2" data-quiz-group="faixa_grau">
+          <div role="group" aria-label="Faixa do grau" class="grid grid-cols-2 gap-2" data-quiz-group="faixa_grau">
             <button type="button" onclick="selectChip('faixa_grau', 'leve_medio', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
               <span class="block font-semibold">Leve ou médio</span>
             </button>
@@ -453,7 +459,7 @@
           <label class="block font-heading font-semibold text-sm text-[#0F172A]">
             4. Qual tipo de lente você precisa?
           </label>
-          <div class="grid grid-cols-2 gap-2" data-quiz-group="tipo_lente">
+          <div role="group" aria-label="Tipo de lente" class="grid grid-cols-2 gap-2" data-quiz-group="tipo_lente">
             <button type="button" onclick="selectChip('tipo_lente', 'visao_simples', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
               <span class="block font-semibold">Visão simples</span>
             </button>
@@ -468,7 +474,7 @@
           <label class="block font-heading font-semibold text-sm text-[#0F172A]">
             5. Qual material você prefere?
           </label>
-          <div class="grid grid-cols-3 gap-2" data-quiz-group="material_preferido">
+          <div role="group" aria-label="Material preferido" class="grid grid-cols-3 gap-2" data-quiz-group="material_preferido">
             <button type="button" onclick="selectChip('material_preferido', 'indiferente', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-center text-xs font-semibold text-[#1E293B] hover:border-[#0F172A]/40">
               Tanto faz
             </button>
@@ -495,22 +501,22 @@
     <!-- ===================================================================== -->
     <section id="step-4" class="hidden space-y-5">
       <!-- Estado de Carregamento -->
-      <div id="loadingState" class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-8 shadow-sm text-center space-y-4">
+      <div id="loadingState" role="status" aria-live="polite" aria-busy="true" class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-8 shadow-sm text-center space-y-4">
         <div class="w-12 h-12 mx-auto rounded-2xl bg-[#0D9488]/10 text-[#0D9488] flex items-center justify-center animate-pulse">
           <svg class="w-6 h-6 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
           </svg>
         </div>
         <div class="space-y-1">
-          <h3 class="font-heading font-bold text-base text-[#0F172A]">Analisando proporções faciais...</h3>
-          <p class="text-xs text-[#64748B] max-w-xs mx-auto leading-relaxed">
+          <h3 id="loadingTitle" class="font-heading font-bold text-base text-[#0F172A]">Analisando proporções faciais...</h3>
+          <p id="loadingDescription" class="text-xs text-[#64748B] max-w-xs mx-auto leading-relaxed">
             Extraindo formato do rosto, ponte nasal e cruzando com as 24 armações do estoque da Ótica Prime.
           </p>
         </div>
       </div>
 
       <!-- Estado de Imagem Inválida -->
-      <div id="invalidFaceState" class="hidden bg-[#FFFFFF] border border-[#DC2626]/30 rounded-2xl p-6 shadow-sm text-center space-y-4">
+      <div id="invalidFaceState" role="alert" aria-live="assertive" class="hidden bg-[#FFFFFF] border border-[#DC2626]/30 rounded-2xl p-6 shadow-sm text-center space-y-4">
         <div class="w-12 h-12 mx-auto rounded-2xl bg-[#DC2626]/10 text-[#DC2626] flex items-center justify-center">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <circle cx="12" cy="12" r="10"></circle>
@@ -527,8 +533,19 @@
         </button>
       </div>
 
+      <div id="errorState" role="alert" aria-live="assertive" class="hidden bg-[#FFFFFF] border border-[#DC2626]/30 rounded-2xl p-6 shadow-sm text-center space-y-4">
+        <h3 class="font-heading font-bold text-base text-[#0F172A]">Não foi possível concluir</h3>
+        <p id="errorMessage" class="text-xs text-[#64748B] leading-relaxed"></p>
+        <button id="errorRetryButton" type="button" onclick="retryAfterError()" class="tactile-btn w-full py-3 px-4 rounded-xl font-heading font-semibold text-xs text-white bg-[#0F172A] hover:bg-[#1E293B]">
+          Tentar novamente
+        </button>
+      </div>
+
       <!-- Container de Resultados -->
       <div id="resultsContainer" class="hidden space-y-4">
+        <div id="demoResultLabel" class="hidden px-3 py-2 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold" role="status">
+          Resultado de exemplo (Modo Demo)
+        </div>
         <!-- Card de Diagnóstico Facial -->
         <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-5 shadow-sm space-y-4">
           <div class="flex items-start justify-between gap-2">
@@ -558,12 +575,12 @@
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
             </svg>
-            <span>Privacidade LGPD: sua imagem já foi descartada da memória.</span>
+            <span id="privacyResultText">Privacidade LGPD: sua imagem já foi descartada da memória.</span>
           </div>
         </div>
 
         <!-- Lista Top 3 Armações Recomendadas -->
-        <div class="space-y-2">
+        <div id="recommendationsSection" class="space-y-2">
           <div class="flex items-center justify-between px-1">
             <h3 class="font-heading font-bold text-sm text-[#0F172A]">Top 3 Armações Compatíveis no Estoque</h3>
             <span class="text-[11px] text-[#64748B]">Ordenado por afinidade</span>
@@ -571,8 +588,16 @@
           <div id="recommendationsList" class="space-y-3.5"></div>
         </div>
 
+        <div id="emptyState" role="status" aria-live="polite" class="hidden bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-6 text-center space-y-3">
+          <h3 class="font-heading font-bold text-base text-[#0F172A]">Nenhuma armação disponível</h3>
+          <p class="text-xs text-[#64748B] leading-relaxed">O estoque atual não tem opções que atendam a todas as restrições selecionadas.</p>
+          <button type="button" onclick="goToStep(3)" class="tactile-btn w-full py-3 px-4 rounded-xl font-heading font-semibold text-xs text-[#0F172A] bg-[#F8F9FA] border border-[#E2E8F0]">
+            Ajustar preferências
+          </button>
+        </div>
+
         <!-- Bloco de Avaliação do Cliente (Score Langfuse) -->
-        <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
+        <div id="feedbackCard" class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
           <div>
             <p class="font-heading font-semibold text-xs text-[#0F172A]">Gostou das sugestões?</p>
             <p id="feedbackStatusText" class="text-[11px] text-[#64748B] mt-0.5">Seu voto ajuda a avaliar as sugestões.</p>
@@ -786,7 +811,7 @@
       const lgpdCard = document.getElementById("lgpdCard");
 
       appState.lgpdAccepted = Boolean(checkbox && checkbox.checked);
-      btnStart.disabled = !appState.lgpdAccepted;
+      btnStart.disabled = !appState.lgpdAccepted && !appState.demoMode;
 
       if (appState.lgpdAccepted) {
         btnStart.className = "tactile-btn w-full py-3.5 px-5 rounded-xl font-heading font-semibold text-sm text-white bg-[#0F172A] hover:bg-[#1E293B] opacity-100 cursor-pointer shadow-sm flex items-center justify-center gap-2";
@@ -797,9 +822,39 @@
         lgpdCard.classList.remove("border-[#0D9488]", "bg-[#0D9488]/5");
         lgpdCard.classList.add("border-[#E2E8F0]", "bg-[#F8F9FA]");
       }
+      updateStartButtonLabel();
+    }
+
+    function updateStartButtonLabel() {
+      const button = document.getElementById("btn-start");
+      button.disabled = !appState.lgpdAccepted && !appState.demoMode;
+      button.querySelector("span").textContent = appState.demoMode ? "Iniciar exemplo" : "Começar Análise";
+      if (appState.demoMode || appState.lgpdAccepted) {
+        button.className = "tactile-btn w-full py-3.5 px-5 rounded-xl font-heading font-semibold text-sm text-white bg-[#0F172A] hover:bg-[#1E293B] opacity-100 cursor-pointer shadow-sm flex items-center justify-center gap-2";
+      } else {
+        button.className = "tactile-btn w-full py-3.5 px-5 rounded-xl font-heading font-semibold text-sm text-white bg-[#0F172A]/40 opacity-60 cursor-not-allowed shadow-sm flex items-center justify-center gap-2";
+      }
+    }
+
+    function toggleDemoMode() {
+      if (appState.currentStep !== 1) return;
+      appState.demoMode = !appState.demoMode;
+      const button = document.getElementById("demoModeToggle");
+      button.setAttribute("aria-pressed", String(appState.demoMode));
+      button.textContent = appState.demoMode ? "Modo Demo: ativado" : "Modo Demo: desativado";
+      document.getElementById("demoModeBanner").classList.toggle("hidden", !appState.demoMode);
+      if (appState.demoMode) {
+        resetPhoto();
+        stopCameraStreamOnly();
+      }
+      updateStartButtonLabel();
     }
 
     function handleStartAnalysisClick() {
+      if (appState.demoMode) {
+        goToStep(3);
+        return;
+      }
       if (!appState.lgpdAccepted) return;
       goToStep(2);
     }
@@ -808,7 +863,7 @@
       hideBanner();
 
       // Garante que nunca volte para Etapa 1 se LGPD já foi aceito
-      if (step > 1 && !appState.lgpdAccepted) {
+      if (step > 1 && !appState.lgpdAccepted && !appState.demoMode) {
         step = 1;
       }
 
@@ -817,6 +872,7 @@
       }
 
       appState.currentStep = step;
+      document.getElementById("demoModeToggle").disabled = step !== 1;
 
       // 1. Alterna visibilidade das seções imediatamente
       for (let i = 1; i <= 4; i++) {
@@ -836,10 +892,11 @@
       document.getElementById("stepLabel").textContent = labels[step] || "";
       document.getElementById("stepPercent").textContent = `${step * 25}%`;
       document.getElementById("progressBar").style.width = `${step * 25}%`;
+      document.getElementById("progressBarTrack").setAttribute("aria-valuenow", String(step));
       window.scrollTo({ top: 0, behavior: "smooth" });
 
       // 3. Somente depois da troca visual, tenta iniciar a câmera de forma não bloqueante na Etapa 2
-      if (step === 2 && !appState.imageBase64) startCamera();
+      if (step === 2 && !appState.imageBase64 && !appState.demoMode) startCamera();
     }
 
     function showBanner(type, title, text) {
@@ -1104,6 +1161,7 @@
           document.querySelectorAll(`[data-quiz-group="${group}"] .quiz-chip`).forEach(button => {
             button.classList.remove("border-[#0D9488]", "bg-[#0D9488]/10", "ring-1", "ring-[#0D9488]");
             button.classList.add("border-[#E2E8F0]", "bg-[#F8F9FA]");
+            button.setAttribute("aria-pressed", "false");
           });
         });
       } else if (appState.quiz.faixa_grau === "nao_se_aplica") {
@@ -1155,31 +1213,45 @@
     }
 
     async function runAnalysis() {
-      if (!appState.imageBase64) {
-        showBanner("error", "Foto necessaria", "Capture ou envie uma foto frontal antes de continuar.");
+      const isDemo = appState.demoMode;
+      if (!isDemo && !appState.imageBase64) {
         goToStep(2);
+        showBanner("error", "Foto necess\u00e1ria", "Capture ou envie uma foto frontal antes de continuar.");
         return;
       }
 
       goToStep(4);
+      document.getElementById("loadingTitle").textContent = isDemo
+        ? "Preparando resultado de exemplo..."
+        : "Analisando proporções faciais...";
+      document.getElementById("loadingDescription").textContent = isDemo
+        ? "Este resultado ilustrativo usa um perfil fixo e não analisa uma foto."
+        : "Extraindo formato do rosto, ponte nasal e cruzando com as 24 armações do estoque da Ótica Prime.";
       document.getElementById("loadingState").classList.remove("hidden");
       document.getElementById("invalidFaceState").classList.add("hidden");
+      document.getElementById("errorState").classList.add("hidden");
       document.getElementById("resultsContainer").classList.add("hidden");
       appState.traceId = null;
       const startedAt = performance.now();
-
-      try {
-        const response = await fetch("/api/v1/recomendar", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+      const requestBody = isDemo
+        ? { quiz: appState.quiz }
+        : {
             lgpd_aceito: appState.lgpdAccepted,
             imagem_base64: appState.imageBase64,
             imagem_mime_type: appState.imageMimeType || "image/jpeg",
             imagem_lateral_base64: appState.sideImageBase64,
             quiz: appState.quiz
-          })
-        });
+          };
+
+      try {
+        const response = await fetch(
+          isDemo ? "/api/v1/demo" : "/api/v1/recomendar",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(requestBody)
+          }
+        );
         const data = await response.json();
         if (!response.ok) {
           if (data.error_code === "INVALID_FACE") {
@@ -1191,12 +1263,17 @@
           throw new Error(data.detail || `Falha na consulta (HTTP ${response.status})`);
         }
 
-        appState.traceId = data.trace_id;
+        appState.traceId = isDemo ? null : data.trace_id;
         appState.lastAnalysisResult = data;
         renderResults(data, Math.round(performance.now() - startedAt));
       } catch (error) {
-        goToStep(2);
-        showBanner("error", "Não foi possível concluir a análise", error.message || "O backend não respondeu. Tente novamente.");
+        document.getElementById("loadingState").classList.add("hidden");
+        document.getElementById("errorMessage").textContent =
+          error.message || "O backend n\u00e3o respondeu. Tente novamente.";
+        document.getElementById("errorRetryButton").textContent = isDemo
+          ? "Tentar novamente"
+          : "Voltar para a captura";
+        document.getElementById("errorState").classList.remove("hidden");
       } finally {
         appState.imageBase64 = null;
         appState.imageMimeType = null;
@@ -1209,6 +1286,16 @@
       }
     }
 
+    function retryAfterError() {
+      document.getElementById("errorState").classList.add("hidden");
+      if (appState.demoMode) {
+        runAnalysis();
+        return;
+      }
+      resetPhoto();
+      goToStep(2);
+    }
+
     function sanitizeText(value) {
       if (!value) return "";
       return String(value).replace(/\u2014/g, "-").replace(/\u2013/g, "-");
@@ -1219,6 +1306,13 @@
     function renderResults(result, totalLatencyMs) {
       document.getElementById("loadingState").classList.add("hidden");
       document.getElementById("resultsContainer").classList.remove("hidden");
+      document.getElementById("demoResultLabel").classList.toggle("hidden", !appState.demoMode);
+      document.getElementById("feedbackCard").classList.toggle("hidden", appState.demoMode);
+      document.getElementById("privacyResultText").textContent = appState.demoMode
+        ? "Modo Demo: nenhuma imagem foi enviada ou analisada."
+        : "Privacidade LGPD: sua imagem já foi descartada da memória.";
+      document.getElementById("emptyState").classList.toggle("hidden", result.recomendacoes.length > 0);
+      document.getElementById("recommendationsSection").classList.toggle("hidden", result.recomendacoes.length === 0);
 
       document.getElementById("resultLatencyBadge").textContent = `${(totalLatencyMs / 1000).toFixed(1)}s`;
       document.getElementById("diagFormato").textContent = sanitizeText(result.perfil_facial.formato_rosto);
@@ -1388,11 +1482,12 @@
       document.querySelectorAll(".quiz-chip").forEach(btn => {
         btn.classList.remove("border-[#0D9488]", "bg-[#0D9488]/10", "ring-1", "ring-[#0D9488]");
         btn.classList.add("border-[#E2E8F0]", "bg-[#F8F9FA]");
+        btn.setAttribute("aria-pressed", "false");
       });
       document.getElementById("btnRunAnalysis").disabled = true;
       document.getElementById("gradeRangeQuestion").classList.add("hidden");
       document.getElementById("lensTypeQuestion").classList.add("hidden");
-      goToStep(2);
+      goToStep(appState.demoMode ? 3 : 2);
     }
 
     // =========================================================================
@@ -1492,6 +1587,9 @@
       }).join("");
     }
 
+        document.querySelectorAll(".quiz-chip").forEach(button => {
+          button.setAttribute("aria-pressed", "false");
+        });
         loadCatalog();
   </script>
 </body>

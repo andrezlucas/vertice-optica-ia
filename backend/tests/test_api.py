@@ -6,8 +6,9 @@ from typing import Generator
 from fastapi.testclient import TestClient
 import pytest
 
+from backend.app.config import Settings, get_settings
 from backend.app.gemini_client import GeminiClientError, UsageMeta
-from backend.app.main import app, get_gemini_dependency
+from backend.app.main import app, get_catalogo_dependency, get_gemini_dependency
 from backend.app.models import (
     AlturaPonteNasal,
     AnaliseFacialVLM,
@@ -106,10 +107,51 @@ def _payload_base(lgpd: bool = True, uso: str = "grau") -> dict:
     }
 
 
+def _settings_for_demo(enabled: bool) -> Settings:
+    return Settings(
+        gemini_api_key="",
+        gemini_model="gemini-2.5-flash",
+        langfuse_public_key="",
+        langfuse_secret_key="",
+        langfuse_base_url="https://cloud.langfuse.com",
+        demo_mode_allowed=enabled,
+    )
+
+
 def test_catalogo_retorna_24_itens(client: TestClient) -> None:
     resp = client.get("/api/v1/catalogo")
     assert resp.status_code == 200
     assert len(resp.json()) == 24
+
+
+def test_demo_gera_exemplo_sem_imagem_ou_trace(client: TestClient) -> None:
+    app.dependency_overrides[get_settings] = lambda: _settings_for_demo(True)
+    resp = client.post("/api/v1/demo", json={"quiz": _payload_base()["quiz"]})
+
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["perfil_facial"]["formato_rosto"] == "oval"
+    assert len(data["recomendacoes"]) == 3
+    assert "trace_id" not in data
+
+
+def test_demo_bloqueado_quando_desativado_no_servidor(client: TestClient) -> None:
+    app.dependency_overrides[get_settings] = lambda: _settings_for_demo(False)
+    resp = client.post("/api/v1/demo", json={"quiz": _payload_base()["quiz"]})
+
+    assert resp.status_code == 403
+    assert resp.json()["detail"] == "Modo Demo desativado pela configuracao do servidor."
+
+
+def test_demo_retorna_lista_vazia_quando_nao_ha_catalogo(
+    client: TestClient,
+) -> None:
+    app.dependency_overrides[get_settings] = lambda: _settings_for_demo(True)
+    app.dependency_overrides[get_catalogo_dependency] = lambda: []
+    resp = client.post("/api/v1/demo", json={"quiz": _payload_base()["quiz"]})
+
+    assert resp.status_code == 200
+    assert resp.json()["recomendacoes"] == []
 
 
 def test_rejeita_sem_consentimento_lgpd(client: TestClient) -> None:
