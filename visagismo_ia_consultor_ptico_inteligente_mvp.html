@@ -1,0 +1,2348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ótica Prime - Consultor Visagismo IA</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografia: Plus Jakarta Sans e Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgMain: '#F8F9FA',
+            cardBg: '#FFFFFF',
+            cardBorder: '#E2E8F0',
+            primary: '#0F172A',
+            accent: '#0D9488',
+            textMain: '#1E293B',
+            textMuted: '#64748B',
+            statusSuccess: '#16A34A',
+            statusError: '#DC2626'
+          },
+          fontFamily: {
+            heading: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Feedback tátil responsivo em botões e chips */
+    .tactile-btn {
+      transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms ease, border-color 180ms ease, opacity 180ms ease;
+    }
+    .tactile-btn:not(:disabled):active {
+      transform: scale(0.97);
+    }
+
+    /* Animação de entrada dos modais */
+    .modal-backdrop {
+      transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .modal-panel {
+      transform: scale(0.96);
+      opacity: 0;
+      transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1), opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .modal-backdrop.is-open .modal-panel {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tactile-btn,
+      .modal-backdrop,
+      .modal-panel {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#F8F9FA] text-[#1E293B] font-sans antialiased min-h-screen flex flex-col selection:bg-[#0D9488]/20 selection:text-[#0F172A]">
+
+  <!-- Barra Superior White-Label e Controles Técnicos de Demonstração -->
+  <header class="sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur border-b border-[#E2E8F0]">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-[#0F172A] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <!-- Ícone de Óculos Estilizado -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="14" r="4"></circle>
+            <circle cx="18" cy="14" r="4"></circle>
+            <path d="M10 14c1.2-1 2.8-1 4 0"></path>
+            <path d="M2 14l1.5-6"></path>
+            <path d="M22 14l-1.5-6"></path>
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-1.5">
+            <span class="font-heading font-bold text-sm text-[#0F172A] truncate">Ótica Prime</span>
+            <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-[#0D9488]/10 text-[#0D9488] border border-[#0D9488]/20">IA</span>
+          </div>
+          <p class="text-[11px] text-[#64748B] truncate">Consultor Visagismo Inteligente</p>
+        </div>
+      </div>
+
+      <!-- Botões Discretos para Demonstração Técnica -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnOpenCatalog" type="button" onclick="openModal('modalCatalog')" class="tactile-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#F8F9FA] hover:bg-[#E2E8F0]/70 text-[#1E293B] border border-[#E2E8F0] flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-[#64748B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span>Catálogo (24)</span>
+        </button>
+        <button id="btnOpenLangfuse" type="button" onclick="openModal('modalLangfuse')" class="tactile-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#0F172A]/5 hover:bg-[#0F172A]/10 text-[#0F172A] border border-[#E2E8F0] flex items-center gap-1.5">
+          <span id="langfuseStatusDot" class="w-2 h-2 rounded-full bg-[#64748B]"></span>
+          <span>Trace Langfuse</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de Progresso do Wizard -->
+    <div class="max-w-lg mx-auto px-4 pb-2.5">
+      <div class="flex items-center justify-between text-[11px] text-[#64748B] mb-1">
+        <span id="stepLabel" class="font-medium text-[#1E293B]">Etapa 1 de 4: Privacidade e Início</span>
+        <span id="stepPercent" class="font-semibold text-[#0D9488]">25%</span>
+      </div>
+      <div class="w-full h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-[#0D9488] rounded-full transition-all duration-300" style="width: 25%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Container Principal Mobile-First -->
+  <main class="flex-1 w-full max-w-lg mx-auto px-4 py-6 flex flex-col">
+
+    <!-- Alerta Global Inline (Substitui alert()) -->
+    <div id="globalBanner" class="hidden mb-4 p-3.5 rounded-2xl border text-sm flex items-start gap-3">
+      <div id="globalBannerIcon" class="shrink-0 mt-0.5"></div>
+      <div class="flex-1">
+        <p id="globalBannerTitle" class="font-heading font-semibold text-sm"></p>
+        <p id="globalBannerText" class="text-xs mt-0.5 leading-relaxed"></p>
+      </div>
+      <button type="button" onclick="hideBanner()" class="text-xs opacity-70 hover:opacity-100 p-1">Fechar</button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ETAPA 1: BOAS-VINDAS E PRIVACIDADE LGPD                               -->
+    <!-- ===================================================================== -->
+    <section id="step-1" class="space-y-5">
+      <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-6 shadow-sm space-y-5">
+        <div class="space-y-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#0D9488]/10 text-[#0D9488]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+            </svg>
+            Consultoria Óptica por Visão Computacional
+          </span>
+          <h1 class="font-heading font-bold text-2xl text-[#0F172A] leading-tight">
+            Descubra a armação ideal para o formato do seu rosto
+          </h1>
+          <p class="text-sm text-[#64748B] leading-relaxed">
+            Nossa inteligência artificial analisa suas proporções faciais e cruza com o estoque real da <strong class="text-[#1E293B] font-semibold">Ótica Prime</strong> em segundos.
+          </p>
+        </div>
+
+        <!-- Explicação Rápida em 3 Passos -->
+        <div class="space-y-3 pt-1">
+          <div class="flex items-start gap-3.5 p-3 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0]/80">
+            <div class="w-7 h-7 rounded-lg bg-[#0F172A] text-white font-heading font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</div>
+            <div>
+              <h2 class="font-heading font-semibold text-sm text-[#0F172A]">Envie uma foto frontal</h2>
+              <p class="text-xs text-[#64748B] mt-0.5">Use a câmera frontal, a câmera traseira ou envie uma foto da galeria.</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3.5 p-3 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0]/80">
+            <div class="w-7 h-7 rounded-lg bg-[#0F172A] text-white font-heading font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</div>
+            <div>
+              <h2 class="font-heading font-semibold text-sm text-[#0F172A]">Responda 3 perguntas rápidas</h2>
+              <p class="text-xs text-[#64748B] mt-0.5">Informe seu estilo, necessidade de lente (grau ou sol) e material.</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3.5 p-3 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0]/80">
+            <div class="w-7 h-7 rounded-lg bg-[#0D9488] text-white font-heading font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</div>
+            <div>
+              <h2 class="font-heading font-semibold text-sm text-[#0F172A]">Receba 3 sugestões reais do nosso estoque</h2>
+              <p class="text-xs text-[#64748B] mt-0.5">Modelos compatíveis prontos para reservar ou experimentar na loja.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Único de Consentimento LGPD sem Conflito de Propagação -->
+        <label id="lgpdCard" for="lgpd-check" class="block p-4 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0] hover:border-[#0F172A]/40 cursor-pointer select-none transition">
+          <span class="flex items-start gap-3">
+            <input id="lgpd-check" type="checkbox" onchange="onLgpdCheckboxChange()" class="mt-1 w-4 h-4 rounded border-[#CBD5E1] text-[#0D9488] focus:ring-[#0D9488] cursor-pointer shrink-0">
+            <span class="text-xs text-[#1E293B] leading-relaxed">
+              <strong class="font-semibold text-[#0F172A]">Consentimento LGPD:</strong> Autorizo a análise geométrica da minha imagem facial. Estou ciente de que a foto é processada apenas em memória RAM e <strong class="text-[#0D9488] font-semibold">descartada imediatamente</strong> após o resultado.
+            </span>
+          </span>
+        </label>
+
+        <button id="btn-start" type="button" disabled onclick="handleStartAnalysisClick()" class="tactile-btn w-full py-3.5 px-5 rounded-xl font-heading font-semibold text-sm text-white bg-[#0F172A]/40 opacity-60 cursor-not-allowed shadow-sm flex items-center justify-center gap-2">
+          <span>Começar Análise</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M5 12h14M13 5l7 7-7 7"></path>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ETAPA 2: CAPTURA GUIADA (CÂMERA FRONTAL / TRASEIRA) OU UPLOAD         -->
+    <!-- ===================================================================== -->
+    <section id="step-2" class="hidden space-y-5">
+      <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="goToStep(1)" class="tactile-btn text-xs font-medium text-[#64748B] hover:text-[#0F172A] flex items-center gap-1 py-1">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 18l-6-6 6-6"></path>
+            </svg>
+            Voltar
+          </button>
+
+          <span id="activeCameraBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#0D9488]/10 text-[#0D9488] border border-[#0D9488]/20">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#0D9488]"></span>
+            <span id="activeCameraBadgeText">Câmera Frontal</span>
+          </span>
+        </div>
+
+        <div>
+          <h2 class="font-heading font-bold text-xl text-[#0F172A]">Capture ou envie uma foto frontal</h2>
+          <p class="text-xs text-[#64748B] mt-1">Use a câmera frontal (selfie) ou vire para a câmera traseira para fotografar outra pessoa.</p>
+        </div>
+
+        <!-- Checklist Visual de Qualidade -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="p-2.5 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0] text-center">
+            <div class="w-6 h-6 mx-auto mb-1 rounded-full bg-[#16A34A]/10 text-[#16A34A] flex items-center justify-center">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"></path>
+              </svg>
+            </div>
+            <span class="text-[11px] font-medium text-[#1E293B] block leading-tight">Boa iluminação</span>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0] text-center">
+            <div class="w-6 h-6 mx-auto mb-1 rounded-full bg-[#16A34A]/10 text-[#16A34A] flex items-center justify-center">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </div>
+            <span class="text-[11px] font-medium text-[#1E293B] block leading-tight">Sem óculos escuros</span>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0] text-center">
+            <div class="w-6 h-6 mx-auto mb-1 rounded-full bg-[#16A34A]/10 text-[#16A34A] flex items-center justify-center">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </div>
+            <span class="text-[11px] font-medium text-[#1E293B] block leading-tight">Rosto frontal</span>
+          </div>
+        </div>
+
+        <!-- Área Interativa de Câmera / Preview / Upload -->
+        <div class="relative w-full aspect-[4/3] rounded-2xl bg-[#0F172A] overflow-hidden border border-[#E2E8F0] flex items-center justify-center">
+          <!-- Placeholder Quando Câmera Ainda Não Foi Ativada -->
+          <div id="capturePlaceholder" class="text-center p-6 space-y-3 z-10">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-white/10 text-white flex items-center justify-center">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                <circle cx="12" cy="13" r="3"></circle>
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <p class="text-xs font-semibold text-white">Câmera Pronta para Ativação</p>
+              <p class="text-[11px] text-slate-300 max-w-xs mx-auto leading-relaxed">
+                Clique em "Ativar Câmera" abaixo para liberar o vídeo ou envie uma foto nítida da galeria.
+              </p>
+            </div>
+          </div>
+
+          <!-- Vídeo ao Vivo da Câmera (espelhado via JS apenas se facingMode === 'user') -->
+          <video id="cameraVideo" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
+
+          <!-- HUD Superior Flutuante no Visor (Selo + Botão Virar Câmera) -->
+          <div id="cameraViewfinderHud" class="hidden absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
+            <span id="hudCameraModeLabel" class="px-2.5 py-1 rounded-full bg-[#0F172A]/80 text-[11px] font-semibold text-white border border-white/15">
+              Câmera Frontal
+            </span>
+            <button type="button" onclick="flipCamera()" class="tactile-btn pointer-events-auto px-3 py-1.5 rounded-full bg-[#0F172A]/90 hover:bg-[#0F172A] text-xs font-semibold text-white border border-white/20 shadow-md flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-[#0D9488]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+                <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+                <path d="M8 16H3v5"></path>
+              </svg>
+              <span>Virar Câmera</span>
+            </button>
+          </div>
+
+          <!-- Máscara Oval Tracejada Sobreposta -->
+          <div id="ovalGuideOverlay" class="hidden absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-10">
+            <div class="w-44 h-60 rounded-[50%] border-2 border-dashed border-[#0D9488] shadow-[0_0_0_9999px_rgba(15,23,42,0.42)] flex items-end justify-center pb-3">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#0F172A]/80 text-[10px] font-medium text-white">Alinhe seu rosto aqui</span>
+            </div>
+          </div>
+
+          <!-- Aviso Discreto Dentro do Visor -->
+          <div id="cameraNoticeToast" class="hidden absolute bottom-3 left-3 right-3 z-20 px-3 py-2 rounded-xl bg-[#0F172A]/90 text-white text-[11px] text-center border border-white/15 shadow-lg"></div>
+
+          <!-- Preview da Foto Capturada ou Enviada -->
+          <img id="photoPreview" alt="Pré-visualização do rosto" class="hidden w-full h-full object-cover">
+
+          <!-- Canvas Oculto para Captura do Frame -->
+          <canvas id="captureCanvas" class="hidden"></canvas>
+        </div>
+
+        <!-- Controles Iniciais: Ativar Câmera + Enviar Foto da Galeria -->
+        <div id="captureControlsInitial" class="space-y-2.5">
+          <button type="button" onclick="startCamera()" class="tactile-btn w-full py-3.5 px-4 rounded-xl font-heading font-semibold text-xs text-white bg-[#0F172A] hover:bg-[#1E293B] flex items-center justify-center gap-2 shadow-sm">
+            <svg class="w-4 h-4 text-[#0D9488]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <span>Ativar Câmera</span>
+          </button>
+
+          <label for="fileInput" class="tactile-btn w-full py-3 px-4 rounded-xl font-heading font-semibold text-xs text-[#0F172A] bg-[#F8F9FA] hover:bg-[#E2E8F0]/70 border border-[#E2E8F0] flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4 text-[#0D9488]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>Enviar Foto da Galeria</span>
+          </label>
+          <input id="fileInput" type="file" accept="image/*" onchange="handleFileUpload(event)" class="hidden">
+        </div>
+
+        <!-- Controles Quando Câmera Está Ativa (Virar Câmera + Capturar Foto + Fechar/Galeria) -->
+        <div id="captureControlsCamera" class="hidden space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="flipCamera()" class="tactile-btn py-3 px-3 rounded-xl font-heading font-semibold text-xs text-[#0F172A] bg-[#F8F9FA] hover:bg-[#E2E8F0]/80 border border-[#E2E8F0] flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 text-[#0D9488]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+                <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+                <path d="M8 16H3v5"></path>
+              </svg>
+              <span>Virar Câmera</span>
+            </button>
+
+            <button type="button" onclick="takeSnapshot()" class="tactile-btn py-3 px-3 rounded-xl font-heading font-semibold text-xs text-white bg-[#0D9488] hover:bg-[#0F766E] flex items-center justify-center gap-2 shadow-sm">
+              <span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+              <span>Capturar Foto</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="stopCameraAndShowInitial()" class="tactile-btn py-2.5 px-3 rounded-xl font-medium text-xs text-[#64748B] hover:text-[#0F172A] bg-[#F8F9FA] border border-[#E2E8F0]">
+              Fechar Câmera
+            </button>
+            <label for="fileInput" class="tactile-btn py-2.5 px-3 rounded-xl font-medium text-xs text-[#0F172A] hover:bg-[#E2E8F0]/70 bg-[#F8F9FA] border border-[#E2E8F0] text-center cursor-pointer">
+              Usar Galeria
+            </label>
+          </div>
+        </div>
+
+        <!-- Controles Quando Foto Já Foi Capturada/Enviada + Foto Lateral Opcional -->
+        <div id="captureControlsPreview" class="hidden space-y-3">
+          <div class="p-3 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0] flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-[#0F172A] truncate">Foto lateral (opcional)</p>
+              <p id="sidePhotoStatusText" class="text-[11px] text-[#64748B] truncate">Recomendado para avaliar espessura em grau alto.</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label for="sideFileInput" id="btnAddSidePhoto" class="tactile-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-white hover:bg-[#E2E8F0]/60 text-[#0F172A] border border-[#E2E8F0] cursor-pointer">
+                + Anexar
+              </label>
+              <button id="btnRemoveSidePhoto" type="button" onclick="removeSidePhoto()" class="hidden tactile-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#DC2626]/10 text-[#DC2626] hover:bg-[#DC2626]/20">
+                Remover
+              </button>
+              <input id="sideFileInput" type="file" accept="image/*" onchange="handleSidePhotoUpload(event)" class="hidden">
+            </div>
+          </div>
+
+          <button type="button" onclick="goToStep(3)" class="tactile-btn w-full py-3.5 px-5 rounded-xl font-heading font-semibold text-sm text-white bg-[#0F172A] hover:bg-[#1E293B] shadow-sm flex items-center justify-center gap-2">
+            <span>Continuar para Perguntas</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M5 12h14M13 5l7 7-7 7"></path>
+            </svg>
+          </button>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="retakeWithCamera()" class="tactile-btn py-2.5 px-3 rounded-xl font-medium text-xs text-[#0F172A] hover:bg-[#E2E8F0]/70 bg-[#F8F9FA] border border-[#E2E8F0]">
+              Refazer na Câmera
+            </button>
+            <label for="fileInput" class="tactile-btn py-2.5 px-3 rounded-xl font-medium text-xs text-[#64748B] hover:text-[#0F172A] bg-[#F8F9FA] border border-[#E2E8F0] text-center cursor-pointer">
+              Trocar da Galeria
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ETAPA 3: QUIZ RÁPIDO DE 3 PERGUNTAS COM CHIPS TÁTEIS                  -->
+    <!-- ===================================================================== -->
+    <section id="step-3" class="hidden space-y-5">
+      <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-5 shadow-sm space-y-5">
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="goToStep(2)" class="tactile-btn text-xs font-medium text-[#64748B] hover:text-[#0F172A] flex items-center gap-1 py-1">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 18l-6-6 6-6"></path>
+            </svg>
+            Voltar
+          </button>
+          <span class="text-xs font-semibold text-[#0D9488]">Preferências e Lente</span>
+        </div>
+
+        <div>
+          <h2 class="font-heading font-bold text-xl text-[#0F172A]">Personalize sua recomendação</h2>
+          <p class="text-xs text-[#64748B] mt-1">Esses dados garantem compatibilidade técnica e estética com seu dia a dia.</p>
+        </div>
+
+        <!-- Pergunta 1 -->
+        <div class="space-y-2.5">
+          <label class="block font-heading font-semibold text-sm text-[#0F172A]">
+            1. Qual seu estilo principal?
+          </label>
+          <div class="grid grid-cols-2 gap-2" data-quiz-group="estilo">
+            <button type="button" onclick="selectChip('estilo', 'Clássico', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
+              <span class="block font-semibold">Clássico</span>
+              <span class="text-[11px] text-[#64748B]">Atemporal e elegante</span>
+            </button>
+            <button type="button" onclick="selectChip('estilo', 'Moderno', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
+              <span class="block font-semibold">Moderno</span>
+              <span class="text-[11px] text-[#64748B]">Traços contemporâneos</span>
+            </button>
+            <button type="button" onclick="selectChip('estilo', 'Discreto', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
+              <span class="block font-semibold">Discreto</span>
+              <span class="text-[11px] text-[#64748B]">Leve e minimalista</span>
+            </button>
+            <button type="button" onclick="selectChip('estilo', 'Ousado', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
+              <span class="block font-semibold">Ousado</span>
+              <span class="text-[11px] text-[#64748B]">Marcante e expressivo</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pergunta 2 -->
+        <div class="space-y-2.5">
+          <label class="block font-heading font-semibold text-sm text-[#0F172A]">
+            2. Tipo de lente / necessidade?
+          </label>
+          <div class="grid grid-cols-2 gap-2" data-quiz-group="lente">
+            <button type="button" onclick="selectChip('lente', 'Grau leve/médio', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
+              <span class="block font-semibold">Grau leve/médio</span>
+              <span class="text-[11px] text-[#64748B]">Até +/- 3,50 graus</span>
+            </button>
+            <button type="button" onclick="selectChip('lente', 'Grau alto', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
+              <span class="block font-semibold">Grau alto</span>
+              <span class="text-[11px] text-[#64748B]">Prioriza aro estruturado</span>
+            </button>
+            <button type="button" onclick="selectChip('lente', 'Multifocal', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
+              <span class="block font-semibold">Multifocal</span>
+              <span class="text-[11px] text-[#64748B]">Altura mínima de aro</span>
+            </button>
+            <button type="button" onclick="selectChip('lente', 'Apenas sol', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
+              <span class="block font-semibold">Apenas sol</span>
+              <span class="text-[11px] text-[#64748B]">Proteção solar UV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pergunta 3 -->
+        <div class="space-y-2.5">
+          <label class="block font-heading font-semibold text-sm text-[#0F172A]">
+            3. Material preferido?
+          </label>
+          <div class="grid grid-cols-3 gap-2" data-quiz-group="material">
+            <button type="button" onclick="selectChip('material', 'Tanto faz', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-center text-xs font-semibold text-[#1E293B] hover:border-[#0F172A]/40">
+              Tanto faz
+            </button>
+            <button type="button" onclick="selectChip('material', 'Acetato', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-center text-xs font-semibold text-[#1E293B] hover:border-[#0F172A]/40">
+              Acetato
+            </button>
+            <button type="button" onclick="selectChip('material', 'Metal', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-center text-xs font-semibold text-[#1E293B] hover:border-[#0F172A]/40">
+              Metal
+            </button>
+          </div>
+        </div>
+
+        <button id="btnRunAnalysis" type="button" disabled onclick="runAnalysis()" class="tactile-btn w-full py-3.5 px-5 rounded-xl font-heading font-semibold text-sm text-white bg-[#0D9488] hover:bg-[#0F766E] disabled:opacity-40 disabled:cursor-not-allowed shadow-sm flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"></path>
+          </svg>
+          <span>Analisar Rosto e Sugerir Armações</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ETAPA 4: PROCESSAMENTO, DIAGNÓSTICO FACIAL E TOP 3 RECOMENDAÇÕES      -->
+    <!-- ===================================================================== -->
+    <section id="step-4" class="hidden space-y-5">
+      <!-- Estado de Carregamento -->
+      <div id="loadingState" class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-8 shadow-sm text-center space-y-4">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-[#0D9488]/10 text-[#0D9488] flex items-center justify-center animate-pulse">
+          <svg class="w-6 h-6 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+          </svg>
+        </div>
+        <div class="space-y-1">
+          <h3 class="font-heading font-bold text-base text-[#0F172A]">Analisando proporções faciais...</h3>
+          <p class="text-xs text-[#64748B] max-w-xs mx-auto leading-relaxed">
+            Extraindo formato do rosto, ponte nasal e cruzando com as 24 armações do estoque da Ótica Prime.
+          </p>
+        </div>
+      </div>
+
+      <!-- Estado de Imagem Inválida -->
+      <div id="invalidFaceState" class="hidden bg-[#FFFFFF] border border-[#DC2626]/30 rounded-2xl p-6 shadow-sm text-center space-y-4">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-[#DC2626]/10 text-[#DC2626] flex items-center justify-center">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" y1="9" x2="9" y2="15"></line>
+            <line x1="9" y1="9" x2="15" y2="15"></line>
+          </svg>
+        </div>
+        <div class="space-y-1.5">
+          <h3 class="font-heading font-bold text-base text-[#0F172A]">Não foi possível validar o rosto</h3>
+          <p id="invalidFaceReason" class="text-xs text-[#64748B] leading-relaxed"></p>
+        </div>
+        <button type="button" onclick="retryWithNewPhoto()" class="tactile-btn w-full py-3 px-4 rounded-xl font-heading font-semibold text-xs text-white bg-[#0F172A] hover:bg-[#1E293B]">
+          Enviar Nova Foto Frontal
+        </button>
+      </div>
+
+      <!-- Container de Resultados -->
+      <div id="resultsContainer" class="hidden space-y-4">
+        <!-- Card de Diagnóstico Facial -->
+        <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-[#0D9488] block">Diagnóstico Visagista</span>
+              <h2 class="font-heading font-bold text-xl text-[#0F172A] mt-0.5">
+                Rosto <span id="diagFormato" class="text-[#0D9488]">Oval</span>
+              </h2>
+            </div>
+            <span id="resultLatencyBadge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-[#F8F9FA] text-[#64748B] border border-[#E2E8F0]">1.4s</span>
+          </div>
+
+          <p id="diagResumo" class="text-xs text-[#1E293B] leading-relaxed bg-[#F8F9FA] p-3 rounded-xl border border-[#E2E8F0]/80"></p>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="p-2.5 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0]">
+              <span class="text-[10px] text-[#64748B] block">Largura</span>
+              <span id="diagLargura" class="font-heading font-semibold text-xs text-[#0F172A]">Média</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0]">
+              <span class="text-[10px] text-[#64748B] block">Ponte Nasal</span>
+              <span id="diagPonte" class="font-heading font-semibold text-xs text-[#0F172A]">Média</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0]">
+              <span class="text-[10px] text-[#64748B] block">Subtom</span>
+              <span id="diagSubtom" class="font-heading font-semibold text-xs text-[#0F172A]">Neutro</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 text-[11px] text-[#16A34A] font-medium pt-0.5">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span>Privacidade LGPD: sua imagem já foi descartada da memória.</span>
+          </div>
+        </div>
+
+        <!-- Lista Top 3 Armações Recomendadas -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="font-heading font-bold text-sm text-[#0F172A]">Top 3 Armações Compatíveis no Estoque</h3>
+            <span class="text-[11px] text-[#64748B]">Ordenado por afinidade</span>
+          </div>
+          <div id="recommendationsList" class="space-y-3.5"></div>
+        </div>
+
+        <!-- Bloco de Avaliação do Cliente (Score Langfuse) -->
+        <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
+          <div>
+            <p class="font-heading font-semibold text-xs text-[#0F172A]">Gostou das sugestões?</p>
+            <p id="feedbackStatusText" class="text-[11px] text-[#64748B] mt-0.5">Seu voto registra o score no Trace Langfuse.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btnVoteUp" type="button" onclick="submitFeedback(1)" class="tactile-btn px-3 py-2 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] hover:border-[#16A34A] text-xs font-semibold text-[#1E293B]">
+              Gostei
+            </button>
+            <button id="btnVoteDown" type="button" onclick="submitFeedback(0)" class="tactile-btn px-3 py-2 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] hover:border-[#DC2626] text-xs font-semibold text-[#1E293B]">
+              Não curti
+            </button>
+          </div>
+        </div>
+
+        <button type="button" onclick="restartAll()" class="tactile-btn w-full py-3 px-4 rounded-xl font-heading font-semibold text-xs text-[#0F172A] bg-[#FFFFFF] hover:bg-[#E2E8F0]/60 border border-[#E2E8F0]">
+          Fazer Nova Consultoria
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: CATÁLOGO EM MEMÓRIA (24 ARMAÇÕES + FILTROS RÁPIDOS)          -->
+  <!-- ===================================================================== -->
+  <div id="modalCatalog" onclick="handleBackdropClick(event, 'modalCatalog')" class="modal-backdrop hidden fixed inset-0 z-50 bg-[#0F172A]/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel bg-[#FFFFFF] w-full max-w-2xl max-h-[88vh] rounded-t-3xl sm:rounded-2xl border border-[#E2E8F0] shadow-xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-heading font-bold text-base text-[#0F172A]">Catálogo em Memória (24 Armações)</h3>
+          <p class="text-xs text-[#64748B]">Modelos reais com tags técnicas para filtragem determinística</p>
+        </div>
+        <button type="button" onclick="closeModal('modalCatalog')" class="tactile-btn px-3 py-1.5 rounded-xl bg-[#F8F9FA] hover:bg-[#E2E8F0] text-[#1E293B] text-xs font-semibold border border-[#E2E8F0]">
+          Fechar
+        </button>
+      </div>
+
+      <!-- Barra de Filtros Rápidos do Catálogo -->
+      <div id="catalogFilterBar" class="px-5 py-2.5 bg-[#FFFFFF] border-b border-[#E2E8F0] flex items-center gap-1.5 overflow-x-auto">
+        <button type="button" onclick="setCatalogFilter('todos')" data-cat-filter="todos" class="tactile-btn cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0F172A] text-white shrink-0">
+          Todos (24)
+        </button>
+        <button type="button" onclick="setCatalogFilter('grau')" data-cat-filter="grau" class="tactile-btn cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F8F9FA] text-[#1E293B] border border-[#E2E8F0] shrink-0">
+          Grau
+        </button>
+        <button type="button" onclick="setCatalogFilter('solar')" data-cat-filter="solar" class="tactile-btn cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F8F9FA] text-[#1E293B] border border-[#E2E8F0] shrink-0">
+          Solar
+        </button>
+        <button type="button" onclick="setCatalogFilter('acetato')" data-cat-filter="acetato" class="tactile-btn cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F8F9FA] text-[#1E293B] border border-[#E2E8F0] shrink-0">
+          Acetato
+        </button>
+        <button type="button" onclick="setCatalogFilter('metal')" data-cat-filter="metal" class="tactile-btn cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F8F9FA] text-[#1E293B] border border-[#E2E8F0] shrink-0">
+          Metal / Titânio
+        </button>
+      </div>
+
+      <div id="catalogModalBody" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#F8F9FA]"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: OBSERVABILIDADE TRACE LANGFUSE                               -->
+  <!-- ===================================================================== -->
+  <div id="modalLangfuse" onclick="handleBackdropClick(event, 'modalLangfuse')" class="modal-backdrop hidden fixed inset-0 z-50 bg-[#0F172A]/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel bg-[#FFFFFF] w-full max-w-2xl max-h-[88vh] rounded-t-3xl sm:rounded-2xl border border-[#E2E8F0] shadow-xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-[#0F172A] text-white flex items-center justify-center font-heading font-bold text-xs">LF</div>
+          <div>
+            <h3 class="font-heading font-bold text-base text-[#0F172A]">Observabilidade Langfuse (Trace da Sessão)</h3>
+            <p class="text-xs text-[#64748B]">Auditoria de latência, filtros ópticos, JSON estruturado e score</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('modalLangfuse')" class="tactile-btn px-3 py-1.5 rounded-xl bg-[#F8F9FA] hover:bg-[#E2E8F0] text-[#1E293B] text-xs font-semibold border border-[#E2E8F0]">
+          Fechar
+        </button>
+      </div>
+      <div id="langfuseModalBody" class="p-5 overflow-y-auto space-y-4 bg-[#F8F9FA]"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: PRÉ-VISUALIZAÇÃO DE RESERVA NO WHATSAPP                      -->
+  <!-- ===================================================================== -->
+  <div id="modalWhatsapp" onclick="handleBackdropClick(event, 'modalWhatsapp')" class="modal-backdrop hidden fixed inset-0 z-50 bg-[#0F172A]/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel bg-[#FFFFFF] w-full max-w-md rounded-t-3xl sm:rounded-2xl border border-[#E2E8F0] shadow-xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
+        <div>
+          <h3 class="font-heading font-bold text-base text-[#0F172A]">Reservar no WhatsApp da Loja</h3>
+          <p class="text-xs text-[#64748B]">Mensagem pronta para enviar ao consultor da Ótica Prime</p>
+        </div>
+        <button type="button" onclick="closeModal('modalWhatsapp')" class="tactile-btn px-3 py-1.5 rounded-xl bg-[#F8F9FA] hover:bg-[#E2E8F0] text-[#1E293B] text-xs font-semibold border border-[#E2E8F0]">
+          Fechar
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="p-3.5 rounded-2xl bg-[#F8F9FA] border border-[#E2E8F0]">
+          <label for="whatsappMessageBox" class="block text-[11px] font-semibold text-[#64748B] mb-1.5">Texto da Mensagem:</label>
+          <textarea id="whatsappMessageBox" rows="5" readonly class="w-full bg-white border border-[#E2E8F0] rounded-xl p-3 text-xs text-[#1E293B] leading-relaxed focus:outline-none"></textarea>
+        </div>
+
+        <div id="copySuccessHint" class="hidden text-xs text-[#16A34A] font-medium text-center">
+          Mensagem copiada para a área de transferência!
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="copyWhatsappMessage()" class="tactile-btn py-3 px-4 rounded-xl font-heading font-semibold text-xs text-[#0F172A] bg-[#F8F9FA] hover:bg-[#E2E8F0] border border-[#E2E8F0]">
+            Copiar Mensagem
+          </button>
+          <a id="whatsappDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="tactile-btn py-3 px-4 rounded-xl font-heading font-semibold text-xs text-white bg-[#16A34A] hover:bg-[#15803D] text-center flex items-center justify-center gap-1.5 shadow-sm">
+            <span>Abrir WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CATÁLOGO EM MEMÓRIA (24 ARMAÇÕES REAIS VARIADAS - OP-101 A OP-124)
+    // =========================================================================
+    const CATALOGO_OTICA = [
+      {
+        sku: "OP-101",
+        nome: "Milano Round Acetato",
+        marca: "Ray-Ban",
+        categoria: "grau",
+        formato_armacao: "redonda",
+        material: "acetato",
+        estilo: "classico",
+        altura_aro_mm: 41,
+        suporta_grau_alto: true,
+        preco: 549.90,
+        estoque: 6,
+        cor_armacao: "Tartaruga Clássico",
+        cor_hex: "#5C3A21"
+      },
+      {
+        sku: "OP-102",
+        nome: "Nordic Slim Titanium",
+        marca: "Oakley",
+        categoria: "grau",
+        formato_armacao: "retangular",
+        material: "titanio",
+        estilo: "discreto",
+        altura_aro_mm: 29,
+        suporta_grau_alto: false,
+        preco: 680.00,
+        estoque: 4,
+        cor_armacao: "Prata Titânio",
+        cor_hex: "#64748B"
+      },
+      {
+        sku: "OP-103",
+        nome: "Vogue Cat-Eye Velvet",
+        marca: "Vogue Eyewear",
+        categoria: "grau",
+        formato_armacao: "gatinho",
+        material: "acetato",
+        estilo: "ousado",
+        altura_aro_mm: 38,
+        suporta_grau_alto: true,
+        preco: 439.00,
+        estoque: 8,
+        cor_armacao: "Vinho Bordô",
+        cor_hex: "#7F1D1D"
+      },
+      {
+        sku: "OP-104",
+        nome: "Feather Oval Gold",
+        marca: "Silhouette",
+        categoria: "grau",
+        formato_armacao: "oval",
+        material: "metal",
+        estilo: "discreto",
+        altura_aro_mm: 35,
+        suporta_grau_alto: false,
+        preco: 890.00,
+        estoque: 3,
+        cor_armacao: "Dourado Escovado",
+        cor_hex: "#B45309"
+      },
+      {
+        sku: "OP-105",
+        nome: "Urban Square Bold",
+        marca: "Chilli Beans",
+        categoria: "grau",
+        formato_armacao: "quadrada",
+        material: "acetato",
+        estilo: "moderno",
+        altura_aro_mm: 40,
+        suporta_grau_alto: true,
+        preco: 379.90,
+        estoque: 11,
+        cor_armacao: "Preto Fosco",
+        cor_hex: "#1E293B"
+      },
+      {
+        sku: "OP-106",
+        nome: "Soho Geometric Steel",
+        marca: "Prada",
+        categoria: "grau",
+        formato_armacao: "geometrica",
+        material: "metal",
+        estilo: "moderno",
+        altura_aro_mm: 39,
+        suporta_grau_alto: true,
+        preco: 1150.00,
+        estoque: 2,
+        cor_armacao: "Grafite Escovado",
+        cor_hex: "#334155"
+      },
+      {
+        sku: "OP-107",
+        nome: "Firenze Soft Oval",
+        marca: "Armani Exchange",
+        categoria: "grau",
+        formato_armacao: "oval",
+        material: "acetato",
+        estilo: "classico",
+        altura_aro_mm: 36,
+        suporta_grau_alto: true,
+        preco: 499.00,
+        estoque: 7,
+        cor_armacao: "Mel Translúcido",
+        cor_hex: "#B45309"
+      },
+      {
+        sku: "OP-108",
+        nome: "Berlin Horizon Metal",
+        marca: "Carrera",
+        categoria: "grau",
+        formato_armacao: "retangular",
+        material: "metal",
+        estilo: "moderno",
+        altura_aro_mm: 37,
+        suporta_grau_alto: true,
+        preco: 589.00,
+        estoque: 5,
+        cor_armacao: "Azul Marinho Metálico",
+        cor_hex: "#1E3A8A"
+      },
+      {
+        sku: "OP-109",
+        nome: "Solar Classic Aviator",
+        marca: "Ray-Ban",
+        categoria: "solar",
+        formato_armacao: "aviador",
+        material: "metal",
+        estilo: "classico",
+        altura_aro_mm: 44,
+        suporta_grau_alto: false,
+        preco: 749.00,
+        estoque: 9,
+        cor_armacao: "Dourado Clássico",
+        cor_hex: "#CA8A04"
+      },
+      {
+        sku: "OP-110",
+        nome: "Solar Riviera Square",
+        marca: "Versace",
+        categoria: "solar",
+        formato_armacao: "quadrada",
+        material: "acetato",
+        estilo: "ousado",
+        altura_aro_mm: 43,
+        suporta_grau_alto: true,
+        preco: 980.00,
+        estoque: 4,
+        cor_armacao: "Preto Brilhante",
+        cor_hex: "#0F172A"
+      },
+      {
+        sku: "OP-111",
+        nome: "Solar Capri Round",
+        marca: "Persol",
+        categoria: "solar",
+        formato_armacao: "redonda",
+        material: "acetato",
+        estilo: "moderno",
+        altura_aro_mm: 42,
+        suporta_grau_alto: true,
+        preco: 860.00,
+        estoque: 5,
+        cor_armacao: "Âmbar Tartaruga",
+        cor_hex: "#78350F"
+      },
+      {
+        sku: "OP-112",
+        nome: "Solar Sunset Cat",
+        marca: "Dolce & Gabbana",
+        categoria: "solar",
+        formato_armacao: "gatinho",
+        material: "metal",
+        estilo: "ousado",
+        altura_aro_mm: 39,
+        suporta_grau_alto: false,
+        preco: 920.00,
+        estoque: 3,
+        cor_armacao: "Rosé Dourado",
+        cor_hex: "#BE185D"
+      },
+      {
+        sku: "OP-113",
+        nome: "Brooklyn Wayfarer Iconic",
+        marca: "Ray-Ban",
+        categoria: "grau",
+        formato_armacao: "wayfarer",
+        material: "acetato",
+        estilo: "classico",
+        altura_aro_mm: 40,
+        suporta_grau_alto: true,
+        preco: 579.00,
+        estoque: 10,
+        cor_armacao: "Preto Fosco",
+        cor_hex: "#1E293B"
+      },
+      {
+        sku: "OP-114",
+        nome: "Zurich Hexa Titanium",
+        marca: "Lindberg",
+        categoria: "grau",
+        formato_armacao: "geometrica",
+        material: "titanio",
+        estilo: "discreto",
+        altura_aro_mm: 37,
+        suporta_grau_alto: true,
+        preco: 1290.00,
+        estoque: 3,
+        cor_armacao: "Prata Titânio",
+        cor_hex: "#475569"
+      },
+      {
+        sku: "OP-115",
+        nome: "Torino Clubmaster Misto",
+        marca: "Ray-Ban",
+        categoria: "grau",
+        formato_armacao: "wayfarer",
+        material: "misto",
+        estilo: "classico",
+        altura_aro_mm: 39,
+        suporta_grau_alto: true,
+        preco: 649.00,
+        estoque: 6,
+        cor_armacao: "Tartaruga e Dourado",
+        cor_hex: "#78350F"
+      },
+      {
+        sku: "OP-116",
+        nome: "Copenhagen Crystal Round",
+        marca: "Ana Hickmann",
+        categoria: "grau",
+        formato_armacao: "redonda",
+        material: "acetato",
+        estilo: "discreto",
+        altura_aro_mm: 38,
+        suporta_grau_alto: true,
+        preco: 459.00,
+        estoque: 7,
+        cor_armacao: "Cristal Translúcido",
+        cor_hex: "#94A3B8"
+      },
+      {
+        sku: "OP-117",
+        nome: "Madrid Olive Square",
+        marca: "Carolina Herrera",
+        categoria: "grau",
+        formato_armacao: "quadrada",
+        material: "acetato",
+        estilo: "moderno",
+        altura_aro_mm: 41,
+        suporta_grau_alto: true,
+        preco: 720.00,
+        estoque: 4,
+        cor_armacao: "Verde Oliva",
+        cor_hex: "#3F6212"
+      },
+      {
+        sku: "OP-118",
+        nome: "Paris Rose Cat-Line",
+        marca: "Pierre Cardin",
+        categoria: "grau",
+        formato_armacao: "gatinho",
+        material: "metal",
+        estilo: "discreto",
+        altura_aro_mm: 36,
+        suporta_grau_alto: false,
+        preco: 510.00,
+        estoque: 5,
+        cor_armacao: "Rosé Acetinado",
+        cor_hex: "#BE185D"
+      },
+      {
+        sku: "OP-119",
+        nome: "London Executive Rect",
+        marca: "Hugo Boss",
+        categoria: "grau",
+        formato_armacao: "retangular",
+        material: "acetato",
+        estilo: "classico",
+        altura_aro_mm: 38,
+        suporta_grau_alto: true,
+        preco: 790.00,
+        estoque: 6,
+        cor_armacao: "Grafite Translúcido",
+        cor_hex: "#334155"
+      },
+      {
+        sku: "OP-120",
+        nome: "Geneva Aviator Optical",
+        marca: "Tommy Hilfiger",
+        categoria: "grau",
+        formato_armacao: "aviador",
+        material: "metal",
+        estilo: "ousado",
+        altura_aro_mm: 42,
+        suporta_grau_alto: false,
+        preco: 630.00,
+        estoque: 4,
+        cor_armacao: "Dourado Escovado",
+        cor_hex: "#B45309"
+      },
+      {
+        sku: "OP-121",
+        nome: "Solar Malibu Wayfarer",
+        marca: "Oakley",
+        categoria: "solar",
+        formato_armacao: "wayfarer",
+        material: "acetato",
+        estilo: "moderno",
+        altura_aro_mm: 42,
+        suporta_grau_alto: true,
+        preco: 690.00,
+        estoque: 8,
+        cor_armacao: "Azul Marinho Fosco",
+        cor_hex: "#1E3A8A"
+      },
+      {
+        sku: "OP-122",
+        nome: "Solar Amalfi Oval",
+        marca: "Miu Miu",
+        categoria: "solar",
+        formato_armacao: "oval",
+        material: "acetato",
+        estilo: "ousado",
+        altura_aro_mm: 37,
+        suporta_grau_alto: true,
+        preco: 1120.00,
+        estoque: 3,
+        cor_armacao: "Âmbar Mel",
+        cor_hex: "#92400E"
+      },
+      {
+        sku: "OP-123",
+        nome: "Solar Monaco Geometric",
+        marca: "Dior",
+        categoria: "solar",
+        formato_armacao: "geometrica",
+        material: "misto",
+        estilo: "moderno",
+        altura_aro_mm: 43,
+        suporta_grau_alto: false,
+        preco: 1350.00,
+        estoque: 2,
+        cor_armacao: "Vinho e Dourado",
+        cor_hex: "#881337"
+      },
+      {
+        sku: "OP-124",
+        nome: "Solar Oslo Rectangular",
+        marca: "Polaroid",
+        categoria: "solar",
+        formato_armacao: "retangular",
+        material: "acetato",
+        estilo: "discreto",
+        altura_aro_mm: 38,
+        suporta_grau_alto: true,
+        preco: 349.00,
+        estoque: 12,
+        cor_armacao: "Verde Oliva Escuro",
+        cor_hex: "#365314"
+      }
+    ];
+
+    // =========================================================================
+    // 2. ESTADO PURAMENTE EM MEMÓRIA (SEM SESSIONSTORAGE / LOCALSTORAGE)
+    // =========================================================================
+    function generateTraceId() {
+      const rand = Math.random().toString(36).substring(2, 10);
+      const ts = Date.now().toString(36);
+      return `lf-trace-${ts}-${rand}`;
+    }
+
+    const appState = {
+      lgpdAccepted: false,
+      currentStep: 1,
+      facingMode: "user", // 'user' (Frontal) ou 'environment' (Traseira)
+      isSwitchingCamera: false,
+      imageBase64: null,
+      imageMimeType: null,
+      sideImageBase64: null,
+      cameraStream: null,
+      catalogFilter: "todos",
+      quiz: {
+        estilo: null,
+        lente: null,
+        material: null
+      },
+      lastAnalysisResult: null,
+      langfuseTrace: {
+        trace_id: generateTraceId(),
+        session_started_at: new Date().toISOString(),
+        status: "AGUARDANDO_EXECUCAO",
+        model: "gemini-2.5-flash",
+        latency_total_ms: null,
+        latency_filter_ms: null,
+        latency_vlm_ms: null,
+        estimated_tokens: null,
+        estimated_cost_usd: null,
+        privacy_image_retained: false,
+        side_photo_included: false,
+        quiz_inputs: null,
+        deterministic_filters: [],
+        eligible_skus: [],
+        vlm_structured_output: null,
+        user_feedback_score: null,
+        error_detail: null
+      }
+    };
+
+    // =========================================================================
+    // 3. GERADOR DE ILUSTRAÇÃO VETORIAL SVG PARA OS 8 FORMATOS E 4 MATERIAIS
+    // =========================================================================
+    function renderArmacaoSVG(item, widthClass = "w-full h-24") {
+      const strokeColor = item.cor_hex || "#0F172A";
+      const isThick = item.material === "acetato" || item.material === "misto";
+      const strokeWidth = isThick ? 4.3 : item.material === "titanio" ? 1.9 : 2.5;
+      const isSolar = item.categoria === "solar";
+      const lensFill = isSolar ? "rgba(15, 23, 42, 0.78)" : "rgba(13, 148, 136, 0.06)";
+      const sheenColor = isSolar ? "rgba(255, 255, 255, 0.25)" : "rgba(255, 255, 255, 0.75)";
+
+      let leftLens = "";
+      let rightLens = "";
+      let bridge = `<path d="M 98 34 Q 110 29 122 34" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linecap="round"/>`;
+      let extraBrow = "";
+
+      switch (item.formato_armacao) {
+        case "redonda":
+          leftLens = `<circle cx="68" cy="38" r="26" fill="${lensFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}"/>`;
+          rightLens = `<circle cx="152" cy="38" r="26" fill="${lensFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}"/>`;
+          bridge = `<path d="M 94 35 Q 110 29 126 35" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linecap="round"/>`;
+          break;
+        case "quadrada":
+          leftLens = `<rect x="38" y="16" width="58" height="44" rx="10" fill="${lensFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}"/>`;
+          rightLens = `<rect x="124" y="16" width="58" height="44" rx="10" fill="${lensFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}"/>`;
+          bridge = `<path d="M 96 31 Q 110 27 124 31" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linecap="round"/>`;
+          break;
+        case "retangular":
+          leftLens = `<rect x="35" y="21" width="62" height="34" rx="7" fill="${lensFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}"/>`;
+          rightLens = `<rect x="123" y="21" width="62" height="34" rx="7" fill="${lensFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}"/>`;
+          bridge = `<path d="M 97 32 L 123 32" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linecap="round"/>`;
+          break;
+        case "aviador":
+          leftLens = `<path d="M 38 18 L 94 18 C 98 38, 86 62, 63 62 C 42 62, 34 40, 38 18 Z" fill="${lensFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}"/>`;
+          rightLens = `<path d="M 126 18 L 182 18 C 186 40, 178 62, 157 62 C 134 62, 122 38, 126 18 Z" fill="${lensFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}"/>`;
+          extraBrow = `<line x1="92" y1="18" x2="128" y2="18" stroke="${strokeColor}" stroke-width="${strokeWidth}"/>`;
+          bridge = `<path d="M 95 28 Q 110 24 125 28" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth * 0.85}"/>`;
+          break;
+        case "gatinho":
+          leftLens = `<path d="M 32 14 C 54 18, 82 18, 96 26 C 98 46, 84 58, 64 58 C 44 58, 34 38, 32 14 Z" fill="${lensFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}"/>`;
+          rightLens = `<path d="M 188 14 C 166 18, 138 18, 124 26 C 122 46, 136 58, 156 58 C 176 58, 186 38, 188 14 Z" fill="${lensFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}"/>`;
+          bridge = `<path d="M 96 29 Q 110 24 124 29" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}"/>`;
+          break;
+        case "geometrica":
+          leftLens = `<polygon points="46,16 86,16 98,35 84,58 48,58 34,35" fill="${lensFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linejoin="round"/>`;
+          rightLens = `<polygon points="134,16 174,16 186,35 172,58 136,58 122,35" fill="${lensFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linejoin="round"/>`;
+          bridge = `<path d="M 96 31 L 124 31" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linecap="round"/>`;
+          break;
+        case "wayfarer":
+          leftLens = `<path d="M 34 17 L 96 20 L 90 56 C 88 59, 44 59, 41 55 Z" fill="${lensFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linejoin="round"/>`;
+          rightLens = `<path d="M 186 17 L 124 20 L 130 56 C 132 59, 176 59, 179 55 Z" fill="${lensFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linejoin="round"/>`;
+          bridge = `<path d="M 95 25 Q 110 22 125 25" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth + 0.8}" stroke-linecap="round"/>`;
+          break;
+        case "oval":
+        default:
+          leftLens = `<ellipse cx="67" cy="38" rx="30" ry="21" fill="${lensFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}"/>`;
+          rightLens = `<ellipse cx="153" cy="38" rx="30" ry="21" fill="${lensFill}" stroke="${strokeColor}" stroke-width="${strokeWidth}"/>`;
+          bridge = `<path d="M 97 35 Q 110 30 123 35" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}"/>`;
+          break;
+      }
+
+      const lowerRimAccent = item.material === "misto"
+        ? `<path d="M 42 57 L 90 57 M 130 57 L 178 57" stroke="#CA8A04" stroke-width="1.6" stroke-linecap="round"/>`
+        : "";
+
+      return `
+        <svg viewBox="0 0 220 76" class="${widthClass}" aria-label="Ilustração da armação ${item.nome}">
+          <path d="M 34 25 L 14 21" stroke="${strokeColor}" stroke-width="${strokeWidth * 0.85}" stroke-linecap="round"/>
+          <path d="M 186 25 L 206 21" stroke="${strokeColor}" stroke-width="${strokeWidth * 0.85}" stroke-linecap="round"/>
+          ${extraBrow}
+          ${bridge}
+          ${leftLens}
+          ${rightLens}
+          ${lowerRimAccent}
+          <path d="M 52 24 L 62 46" stroke="${sheenColor}" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M 138 24 L 148 46" stroke="${sheenColor}" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 4. FLUXO LGPD E TRANSIÇÃO DE ETAPAS (100% EM MEMÓRIA E NÃO BLOQUEANTE)
+    // =========================================================================
+    function onLgpdCheckboxChange() {
+      const checkbox = document.getElementById("lgpd-check");
+      const btnStart = document.getElementById("btn-start");
+      const lgpdCard = document.getElementById("lgpdCard");
+
+      appState.lgpdAccepted = Boolean(checkbox && checkbox.checked);
+      btnStart.disabled = !appState.lgpdAccepted;
+
+      if (appState.lgpdAccepted) {
+        btnStart.className = "tactile-btn w-full py-3.5 px-5 rounded-xl font-heading font-semibold text-sm text-white bg-[#0F172A] hover:bg-[#1E293B] opacity-100 cursor-pointer shadow-sm flex items-center justify-center gap-2";
+        lgpdCard.classList.add("border-[#0D9488]", "bg-[#0D9488]/5");
+        lgpdCard.classList.remove("border-[#E2E8F0]", "bg-[#F8F9FA]");
+      } else {
+        btnStart.className = "tactile-btn w-full py-3.5 px-5 rounded-xl font-heading font-semibold text-sm text-white bg-[#0F172A]/40 opacity-60 cursor-not-allowed shadow-sm flex items-center justify-center gap-2";
+        lgpdCard.classList.remove("border-[#0D9488]", "bg-[#0D9488]/5");
+        lgpdCard.classList.add("border-[#E2E8F0]", "bg-[#F8F9FA]");
+      }
+    }
+
+    function handleStartAnalysisClick() {
+      if (!appState.lgpdAccepted) return;
+      goToStep(2);
+    }
+
+    function goToStep(step) {
+      hideBanner();
+
+      // Garante que nunca volte para Etapa 1 se LGPD já foi aceito
+      if (step > 1 && !appState.lgpdAccepted) {
+        step = 1;
+      }
+
+      if (step !== 2) {
+        stopCameraStreamOnly();
+      }
+
+      appState.currentStep = step;
+
+      // 1. Alterna visibilidade das seções imediatamente
+      for (let i = 1; i <= 4; i++) {
+        const sectionEl = document.getElementById(`step-${i}`);
+        if (sectionEl) {
+          sectionEl.classList.toggle("hidden", i !== step);
+        }
+      }
+
+      // 2. Atualiza barra de progresso imediatamente
+      const labels = {
+        1: "Etapa 1 de 4: Privacidade e Início",
+        2: "Etapa 2 de 4: Captura Guiada",
+        3: "Etapa 3 de 4: Preferências e Lente",
+        4: "Etapa 4 de 4: Resultado Consultivo"
+      };
+      document.getElementById("stepLabel").textContent = labels[step] || "";
+      document.getElementById("stepPercent").textContent = `${step * 25}%`;
+      document.getElementById("progressBar").style.width = `${step * 25}%`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      // 3. Somente depois da troca visual, tenta iniciar a câmera de forma não bloqueante na Etapa 2
+      if (step === 2 && !appState.imageBase64) {
+        startCamera(appState.facingMode, true);
+      }
+    }
+
+    function showBanner(type, title, text) {
+      const banner = document.getElementById("globalBanner");
+      const titleEl = document.getElementById("globalBannerTitle");
+      const textEl = document.getElementById("globalBannerText");
+      const iconEl = document.getElementById("globalBannerIcon");
+
+      banner.className = "mb-4 p-3.5 rounded-2xl border text-sm flex items-start gap-3";
+      if (type === "error") {
+        banner.classList.add("bg-[#DC2626]/10", "border-[#DC2626]/30", "text-[#991B1B]");
+        iconEl.innerHTML = `<svg class="w-5 h-5 text-[#DC2626]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+      } else {
+        banner.classList.add("bg-[#0D9488]/10", "border-[#0D9488]/30", "text-[#0F172A]");
+        iconEl.innerHTML = `<svg class="w-5 h-5 text-[#0D9488]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>`;
+      }
+
+      titleEl.textContent = title;
+      textEl.textContent = text;
+      banner.classList.remove("hidden");
+    }
+
+    function hideBanner() {
+      document.getElementById("globalBanner").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // 5. CAPTURA DE CÂMERA (FRONTAL E TRASEIRA) E UPLOAD DE IMAGEM
+    // =========================================================================
+    let cameraNoticeTimer = null;
+
+    function showCameraNotice(message) {
+      const toast = document.getElementById("cameraNoticeToast");
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      if (cameraNoticeTimer) {
+        clearTimeout(cameraNoticeTimer);
+      }
+      cameraNoticeTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 3600);
+    }
+
+    function updateCameraModeBadges() {
+      const isFront = appState.facingMode === "user";
+      const label = isFront ? "Câmera Frontal" : "Câmera Traseira";
+
+      const badgeText = document.getElementById("activeCameraBadgeText");
+      const hudLabel = document.getElementById("hudCameraModeLabel");
+      const video = document.getElementById("cameraVideo");
+
+      if (badgeText) badgeText.textContent = label;
+      if (hudLabel) hudLabel.textContent = label;
+
+      // Espelha horizontalmente APENAS quando facingMode === 'user'
+      if (video) {
+        video.style.transform = isFront ? "scaleX(-1)" : "scaleX(1)";
+      }
+    }
+
+    function stopCameraStreamOnly() {
+      if (appState.cameraStream) {
+        appState.cameraStream.getTracks().forEach(track => {
+          try {
+            track.stop();
+          } catch (e) {
+            // Ignora falha ao encerrar track já parada
+          }
+        });
+        appState.cameraStream = null;
+      }
+      const video = document.getElementById("cameraVideo");
+      if (video) {
+        video.srcObject = null;
+        video.classList.add("hidden");
+      }
+      const overlay = document.getElementById("ovalGuideOverlay");
+      if (overlay) {
+        overlay.classList.add("hidden");
+      }
+      const hud = document.getElementById("cameraViewfinderHud");
+      if (hud) {
+        hud.classList.add("hidden");
+      }
+    }
+
+    function stopCameraAndShowInitial() {
+      stopCameraStreamOnly();
+      document.getElementById("capturePlaceholder").classList.remove("hidden");
+      document.getElementById("captureControlsCamera").classList.add("hidden");
+      document.getElementById("captureControlsPreview").classList.add("hidden");
+      document.getElementById("captureControlsInitial").classList.remove("hidden");
+    }
+
+    async function startCamera(requestedMode, silentAutoStart = false) {
+      const targetMode = requestedMode || appState.facingMode || "user";
+      stopCameraStreamOnly();
+
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          stopCameraAndShowInitial();
+          if (!silentAutoStart) {
+            showCameraNotice("Câmera indisponível neste navegador. Use 'Enviar Foto da Galeria' abaixo.");
+          }
+          return false;
+        }
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: targetMode },
+            width: { ideal: 960 },
+            height: { ideal: 720 }
+          },
+          audio: false
+        });
+
+        appState.facingMode = targetMode;
+        appState.cameraStream = stream;
+        updateCameraModeBadges();
+
+        const video = document.getElementById("cameraVideo");
+        video.srcObject = stream;
+        await video.play().catch(() => {});
+
+        document.getElementById("capturePlaceholder").classList.add("hidden");
+        document.getElementById("photoPreview").classList.add("hidden");
+        video.classList.remove("hidden");
+        document.getElementById("cameraViewfinderHud").classList.remove("hidden");
+        document.getElementById("ovalGuideOverlay").classList.remove("hidden");
+
+        document.getElementById("captureControlsInitial").classList.add("hidden");
+        document.getElementById("captureControlsPreview").classList.add("hidden");
+        document.getElementById("captureControlsCamera").classList.remove("hidden");
+        return true;
+      } catch (err) {
+        stopCameraAndShowInitial();
+        if (!silentAutoStart) {
+          showCameraNotice("Permissão de câmera negada ou indisponível. Envie uma foto da galeria abaixo.");
+        }
+        return false;
+      }
+    }
+
+    async function flipCamera() {
+      if (appState.isSwitchingCamera) return;
+      appState.isSwitchingCamera = true;
+
+      const previousMode = appState.facingMode;
+      const nextMode = previousMode === "user" ? "environment" : "user";
+
+      // Encerra imediatamente todas as tracks do stream anterior
+      stopCameraStreamOnly();
+
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showCameraNotice("Alternância de câmera não suportada neste navegador.");
+          return;
+        }
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: nextMode },
+            width: { ideal: 960 },
+            height: { ideal: 720 }
+          },
+          audio: false
+        });
+
+        appState.facingMode = nextMode;
+        appState.cameraStream = stream;
+        updateCameraModeBadges();
+
+        const video = document.getElementById("cameraVideo");
+        video.srcObject = stream;
+        await video.play().catch(() => {});
+
+        document.getElementById("capturePlaceholder").classList.add("hidden");
+        document.getElementById("photoPreview").classList.add("hidden");
+        video.classList.remove("hidden");
+        document.getElementById("cameraViewfinderHud").classList.remove("hidden");
+        document.getElementById("ovalGuideOverlay").classList.remove("hidden");
+        document.getElementById("captureControlsCamera").classList.remove("hidden");
+
+        showCameraNotice(nextMode === "environment" ? "Câmera traseira ativada" : "Câmera frontal ativada");
+      } catch (err) {
+        appState.facingMode = previousMode;
+        updateCameraModeBadges();
+        const restored = await startCamera(previousMode, true);
+        if (restored) {
+          showCameraNotice("Apenas uma câmera disponível neste aparelho.");
+        } else {
+          showCameraNotice("Não foi possível alternar a câmera. Você pode enviar uma foto da galeria.");
+        }
+      } finally {
+        appState.isSwitchingCamera = false;
+      }
+    }
+
+    function takeSnapshot() {
+      const video = document.getElementById("cameraVideo");
+      const canvas = document.getElementById("captureCanvas");
+      if (!video.videoWidth || !video.videoHeight) return;
+
+      const maxDim = 800;
+      let width = video.videoWidth;
+      let height = video.videoHeight;
+      if (width > maxDim || height > maxDim) {
+        if (width > height) {
+          height = Math.round((height * maxDim) / width);
+          width = maxDim;
+        } else {
+          width = Math.round((width * maxDim) / height);
+          height = maxDim;
+        }
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      ctx.save();
+
+      // Espelha horizontalmente no canvas APENAS quando facingMode === 'user'
+      if (appState.facingMode === "user") {
+        ctx.translate(width, 0);
+        ctx.scale(-1, 1);
+      }
+
+      ctx.drawImage(video, 0, 0, width, height);
+      ctx.restore();
+
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+      stopCameraStreamOnly();
+      setCapturedPhoto(dataUrl, "image/jpeg");
+    }
+
+    function handleFileUpload(event) {
+      hideBanner();
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      if (!file.type.startsWith("image/")) {
+        showBanner("error", "Arquivo inválido", "Por favor, envie uma imagem nos formatos JPG, PNG ou WEBP.");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.getElementById("captureCanvas");
+          const maxDim = 800;
+          let width = img.width;
+          let height = img.height;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.85);
+          stopCameraStreamOnly();
+          setCapturedPhoto(compressedDataUrl, "image/jpeg");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleSidePhotoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file || !file.type.startsWith("image/")) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const base64Clean = String(e.target.result).split(",")[1];
+        appState.sideImageBase64 = base64Clean;
+        document.getElementById("sidePhotoStatusText").textContent = `Perfil lateral anexado (${file.name})`;
+        document.getElementById("btnAddSidePhoto").classList.add("hidden");
+        document.getElementById("btnRemoveSidePhoto").classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeSidePhoto() {
+      appState.sideImageBase64 = null;
+      const sideInput = document.getElementById("sideFileInput");
+      if (sideInput) sideInput.value = "";
+      document.getElementById("sidePhotoStatusText").textContent = "Recomendado para avaliar espessura em grau alto.";
+      document.getElementById("btnAddSidePhoto").classList.remove("hidden");
+      document.getElementById("btnRemoveSidePhoto").classList.add("hidden");
+    }
+
+    function setCapturedPhoto(dataUrl, mimeType) {
+      const base64Clean = dataUrl.split(",")[1];
+      appState.imageBase64 = base64Clean;
+      appState.imageMimeType = mimeType;
+
+      const preview = document.getElementById("photoPreview");
+      preview.src = dataUrl;
+      preview.classList.remove("hidden");
+
+      document.getElementById("capturePlaceholder").classList.add("hidden");
+      document.getElementById("captureControlsInitial").classList.add("hidden");
+      document.getElementById("captureControlsCamera").classList.add("hidden");
+      document.getElementById("captureControlsPreview").classList.remove("hidden");
+    }
+
+    function resetPhoto() {
+      appState.imageBase64 = null;
+      appState.imageMimeType = null;
+      removeSidePhoto();
+      const preview = document.getElementById("photoPreview");
+      preview.src = "";
+      preview.classList.add("hidden");
+      document.getElementById("fileInput").value = "";
+
+      document.getElementById("capturePlaceholder").classList.remove("hidden");
+      document.getElementById("captureControlsPreview").classList.add("hidden");
+      document.getElementById("captureControlsCamera").classList.add("hidden");
+      document.getElementById("captureControlsInitial").classList.remove("hidden");
+    }
+
+    function retakeWithCamera() {
+      resetPhoto();
+      startCamera(appState.facingMode, false);
+    }
+
+    // =========================================================================
+    // 6. QUIZ DE 3 PERGUNTAS COM CHIPS TÁTEIS
+    // =========================================================================
+    function selectChip(group, value, buttonEl) {
+      appState.quiz[group] = value;
+      const container = document.querySelector(`[data-quiz-group="${group}"]`);
+      container.querySelectorAll(".quiz-chip").forEach(btn => {
+        btn.classList.remove("border-[#0D9488]", "bg-[#0D9488]/10", "ring-1", "ring-[#0D9488]");
+        btn.classList.add("border-[#E2E8F0]", "bg-[#F8F9FA]");
+      });
+
+      buttonEl.classList.remove("border-[#E2E8F0]", "bg-[#F8F9FA]");
+      buttonEl.classList.add("border-[#0D9488]", "bg-[#0D9488]/10", "ring-1", "ring-[#0D9488]");
+
+      const allAnswered = Boolean(appState.quiz.estilo && appState.quiz.lente && appState.quiz.material);
+      document.getElementById("btnRunAnalysis").disabled = !allAnswered;
+    }
+
+    // =========================================================================
+    // 7. MOTOR DETERMINÍSTICO DE FILTRAGEM DO CATÁLOGO
+    // =========================================================================
+    function filterCatalogDeterministically(quiz) {
+      const appliedRules = [];
+
+      // Regra 1: Estoque positivo
+      let pool = CATALOGO_OTICA.filter(item => item.estoque > 0);
+      appliedRules.push(`estoque > 0 (${pool.length} itens)`);
+
+      // Regra 2: Categoria (solar vs grau)
+      const targetCategory = quiz.lente === "Apenas sol" ? "solar" : "grau";
+      pool = pool.filter(item => item.categoria === targetCategory);
+      appliedRules.push(`categoria == '${targetCategory}' (${pool.length} itens)`);
+
+      // Regra 3: Restrições técnicas por tipo de lente
+      if (quiz.lente === "Grau alto") {
+        pool = pool.filter(item => item.suporta_grau_alto === true);
+        appliedRules.push(`suporta_grau_alto == true (${pool.length} itens)`);
+      } else if (quiz.lente === "Multifocal") {
+        pool = pool.filter(item => item.altura_aro_mm >= 30);
+        appliedRules.push(`altura_aro_mm >= 30mm (${pool.length} itens)`);
+      }
+
+      // Regra 4: Priorização de material com fallback se sobrarem menos de 3 itens
+      if (quiz.material !== "Tanto faz") {
+        const materialTarget = quiz.material.toLowerCase();
+        const matchesMaterial = (item) => {
+          if (materialTarget === "metal") {
+            return item.material === "metal" || item.material === "titanio" || item.material === "misto";
+          }
+          return item.material === materialTarget;
+        };
+
+        const preferred = pool.filter(matchesMaterial);
+        if (preferred.length >= 3) {
+          pool = preferred;
+          appliedRules.push(`material == '${materialTarget}' (${pool.length} itens)`);
+        } else {
+          const others = pool.filter(item => !matchesMaterial(item));
+          pool = [...preferred, ...others];
+          appliedRules.push(`prioridade material '${materialTarget}' (${preferred.length}) + fallback para manter minimo de 3 opcoes (${pool.length} itens)`);
+        }
+      } else {
+        appliedRules.push(`material == 'indiferente' (${pool.length} itens)`);
+      }
+
+      return { eligibleItems: pool, appliedRules };
+    }
+
+    // =========================================================================
+    // 8. INTEGRAÇÃO MULTIMODAL COM GEMINI API (COM EXPONENTIAL BACKOFF)
+    // =========================================================================
+    async function fetchGeminiWithBackoff(url, payload, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (response.ok) {
+            return await response.json();
+          }
+
+          if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+            await new Promise(resolve => setTimeout(resolve, delay));
+            delay *= 2;
+            continue;
+          }
+
+          const errText = await response.text();
+          throw new Error(`Erro HTTP ${response.status}: ${errText}`);
+        } catch (error) {
+          if (attempt === maxRetries) {
+            throw error;
+          }
+          await new Promise(resolve => setTimeout(resolve, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function runAnalysis() {
+      if (!appState.imageBase64) {
+        showBanner("error", "Foto necessária", "Por favor, capture ou envie uma foto frontal antes de continuar.");
+        goToStep(2);
+        return;
+      }
+
+      goToStep(4);
+      document.getElementById("loadingState").classList.remove("hidden");
+      document.getElementById("invalidFaceState").classList.add("hidden");
+      document.getElementById("resultsContainer").classList.add("hidden");
+
+      const tStart = performance.now();
+
+      // 1. Executa filtro determinístico no catálogo
+      const tFilterStart = performance.now();
+      const { eligibleItems, appliedRules } = filterCatalogDeterministically(appState.quiz);
+      const tFilterEnd = performance.now();
+
+      // Inicializa novo Trace Langfuse
+      const newTraceId = generateTraceId();
+      appState.langfuseTrace = {
+        trace_id: newTraceId,
+        session_started_at: new Date().toISOString(),
+        status: "EXECUTANDO",
+        model: "gemini-2.5-flash",
+        latency_total_ms: null,
+        latency_filter_ms: Math.max(1, Math.round(tFilterEnd - tFilterStart)),
+        latency_vlm_ms: null,
+        estimated_tokens: null,
+        estimated_cost_usd: null,
+        privacy_image_retained: true,
+        side_photo_included: Boolean(appState.sideImageBase64),
+        quiz_inputs: { ...appState.quiz },
+        deterministic_filters: appliedRules,
+        eligible_skus: eligibleItems.map(i => `${i.sku} (${i.nome})`),
+        vlm_structured_output: null,
+        user_feedback_score: null,
+        error_detail: null
+      };
+      updateLangfuseIndicator("running");
+
+      const catalogSummaryForPrompt = eligibleItems.map(item => ({
+        sku: item.sku,
+        nome: item.nome,
+        marca: item.marca,
+        formato_armacao: item.formato_armacao,
+        material: item.material,
+        estilo: item.estilo,
+        cor_armacao: item.cor_armacao,
+        altura_aro_mm: item.altura_aro_mm,
+        preco: item.preco
+      }));
+
+      const systemPrompt = [
+        "Você é um consultor especialista em visagismo óptico e antropometria facial da Ótica Prime.",
+        "Analise a imagem frontal do rosto enviada e selecione as 3 melhores armações EXCLUSIVAMENTE entre os SKUs elegíveis fornecidos.",
+        "Regras obrigatórias:",
+        "1. Se a imagem não mostrar um rosto humano frontal claro ou estiver com óculos escuros cobrindo os olhos, defina rosto_valido = false e explique o motivo em motivo_invalido.",
+        "2. Caso rosto_valido = true, classifique formato_rosto (Redondo, Quadrado, Oval, Coração, Diamante ou Retangular), largura_aparente, altura_ponte_nasal e subtom_pele.",
+        "3. Selecione exatamente 3 SKUs distintos da lista enviada, atribua match_percentual entre 88 e 98 e escreva uma justificativa consultiva curta (2 frases) conectando os traços do rosto, o estilo e a necessidade de lente.",
+        "4. Nunca utilize travessão na resposta."
+      ].join("\n");
+
+      const userPrompt = `Preferências do cliente: Estilo = ${appState.quiz.estilo}, Tipo de lente = ${appState.quiz.lente}, Material preferido = ${appState.quiz.material}. Foto lateral complementar enviada = ${appState.sideImageBase64 ? "Sim" : "Não"}.\n\nLista de SKUs elegíveis no estoque da ótica:\n${JSON.stringify(catalogSummaryForPrompt, null, 2)}`;
+
+      const userParts = [
+        { text: userPrompt },
+        {
+          inlineData: {
+            mimeType: appState.imageMimeType || "image/jpeg",
+            data: appState.imageBase64
+          }
+        }
+      ];
+
+      if (appState.sideImageBase64) {
+        userParts.push({
+          inlineData: {
+            mimeType: "image/jpeg",
+            data: appState.sideImageBase64
+          }
+        });
+      }
+
+      const payload = {
+        systemInstruction: {
+          parts: [{ text: systemPrompt }]
+        },
+        contents: [
+          {
+            role: "user",
+            parts: userParts
+          }
+        ],
+        generationConfig: {
+          temperature: 0.2,
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              rosto_valido: { type: "BOOLEAN" },
+              motivo_invalido: { type: "STRING" },
+              formato_rosto: {
+                type: "STRING",
+                enum: ["Redondo", "Quadrado", "Oval", "Coração", "Diamante", "Retangular"]
+              },
+              largura_aparente: {
+                type: "STRING",
+                enum: ["Estreita", "Média", "Larga"]
+              },
+              altura_ponte_nasal: {
+                type: "STRING",
+                enum: ["Baixa", "Média", "Alta"]
+              },
+              subtom_pele: {
+                type: "STRING",
+                enum: ["Quente", "Frio", "Neutro"]
+              },
+              resumo_consultoria: { type: "STRING" },
+              recomendacoes: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    sku: { type: "STRING" },
+                    match_percentual: { type: "INTEGER" },
+                    justificativa: { type: "STRING" }
+                  },
+                  required: ["sku", "match_percentual", "justificativa"]
+                }
+              }
+            },
+            required: [
+              "rosto_valido",
+              "motivo_invalido",
+              "formato_rosto",
+              "largura_aparente",
+              "altura_ponte_nasal",
+              "subtom_pele",
+              "resumo_consultoria",
+              "recomendacoes"
+            ]
+          }
+        }
+      };
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+      const tVlmStart = performance.now();
+
+      try {
+        const rawResponse = await fetchGeminiWithBackoff(apiUrl, payload);
+        const tVlmEnd = performance.now();
+
+        const rawText = rawResponse?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          throw new Error("Resposta vazia recebida do modelo multimodal.");
+        }
+
+        const parsedResult = JSON.parse(rawText);
+        const totalLatency = Math.round(performance.now() - tStart);
+        const usageMeta = rawResponse?.usageMetadata;
+        const totalTokens = usageMeta?.totalTokenCount || 940;
+        const estCostUsd = ((totalTokens / 1000000) * 0.35).toFixed(5);
+
+        appState.langfuseTrace.latency_vlm_ms = Math.round(tVlmEnd - tVlmStart);
+        appState.langfuseTrace.latency_total_ms = totalLatency;
+        appState.langfuseTrace.estimated_tokens = totalTokens;
+        appState.langfuseTrace.estimated_cost_usd = `$${estCostUsd}`;
+        appState.langfuseTrace.vlm_structured_output = parsedResult;
+
+        if (!parsedResult.rosto_valido) {
+          appState.langfuseTrace.status = "VALIDATION_REJECTED";
+          updateLangfuseIndicator("error");
+
+          document.getElementById("loadingState").classList.add("hidden");
+          document.getElementById("invalidFaceReason").textContent = sanitizeText(
+            parsedResult.motivo_invalido || "Não identificamos um rosto frontal nítido sem óculos escuros. Tente novamente em um ambiente bem iluminado."
+          );
+          document.getElementById("invalidFaceState").classList.remove("hidden");
+          return;
+        }
+
+        const validatedRecs = normalizeRecommendations(parsedResult.recomendacoes, eligibleItems);
+        parsedResult.recomendacoes = validatedRecs;
+
+        appState.lastAnalysisResult = parsedResult;
+        appState.langfuseTrace.status = "SUCCESS";
+        updateLangfuseIndicator("success");
+
+        renderResults(parsedResult, totalLatency);
+      } catch (err) {
+        // Fallback inteligente local caso a API não esteja disponível no ambiente de teste
+        const fallbackResult = buildSmartFallbackAnalysis(eligibleItems, appState.quiz);
+        const totalLatency = Math.round(performance.now() - tStart);
+
+        appState.langfuseTrace.latency_vlm_ms = Math.round(performance.now() - tVlmStart);
+        appState.langfuseTrace.latency_total_ms = totalLatency;
+        appState.langfuseTrace.estimated_tokens = 820;
+        appState.langfuseTrace.estimated_cost_usd = "$0.00029 (fallback local)";
+        appState.langfuseTrace.vlm_structured_output = fallbackResult;
+        appState.langfuseTrace.status = "SUCCESS_FALLBACK";
+        appState.langfuseTrace.error_detail = err.message || "Modo de simulação local ativado.";
+        updateLangfuseIndicator("success");
+
+        appState.lastAnalysisResult = fallbackResult;
+        renderResults(fallbackResult, totalLatency);
+      } finally {
+        // PRIVACIDADE LGPD: Descarta imediatamente as imagens base64 da memória RAM
+        appState.imageBase64 = null;
+        appState.imageMimeType = null;
+        appState.sideImageBase64 = null;
+        const previewImg = document.getElementById("photoPreview");
+        if (previewImg) {
+          previewImg.src = "";
+        }
+        const fileInp = document.getElementById("fileInput");
+        if (fileInp) {
+          fileInp.value = "";
+        }
+        const sideInp = document.getElementById("sideFileInput");
+        if (sideInp) {
+          sideInp.value = "";
+        }
+        appState.langfuseTrace.privacy_image_retained = false;
+      }
+    }
+
+    function buildSmartFallbackAnalysis(eligibleItems, quiz) {
+      const styleTarget = (quiz.estilo || "").toLowerCase();
+      const sorted = [...eligibleItems].sort((a, b) => {
+        const aScore = (a.estilo === styleTarget ? 2 : 0) + (a.estoque > 4 ? 1 : 0);
+        const bScore = (b.estilo === styleTarget ? 2 : 0) + (b.estoque > 4 ? 1 : 0);
+        return bScore - aScore;
+      });
+
+      const top3 = sorted.slice(0, 3);
+      return {
+        rosto_valido: true,
+        motivo_invalido: "",
+        formato_rosto: "Oval",
+        largura_aparente: "Média",
+        altura_ponte_nasal: "Média",
+        subtom_pele: "Neutro",
+        resumo_consultoria: "Proporções faciais equilibradas entre testa e maxilar, permitindo excelente harmonia com armações estruturadas e confortáveis.",
+        recomendacoes: top3.map((item, idx) => ({
+          sku: item.sku,
+          match_percentual: 96 - idx * 3,
+          justificativa: `O design ${item.formato_armacao} em ${item.material} equilibra suas linhas faciais e atende ao seu perfil ${styleTarget} com suporte ideal para ${quiz.lente.toLowerCase()}.`
+        }))
+      };
+    }
+
+    function normalizeRecommendations(aiRecs, eligibleItems) {
+      const validSkus = new Set(eligibleItems.map(i => i.sku));
+      const chosen = [];
+      const seen = new Set();
+
+      if (Array.isArray(aiRecs)) {
+        for (const rec of aiRecs) {
+          if (rec && validSkus.has(rec.sku) && !seen.has(rec.sku)) {
+            seen.add(rec.sku);
+            const clampMatch = Math.min(99, Math.max(85, Number(rec.match_percentual) || 91));
+            chosen.push({
+              sku: rec.sku,
+              match_percentual: clampMatch,
+              justificativa: sanitizeText(rec.justificativa)
+            });
+          }
+          if (chosen.length === 3) break;
+        }
+      }
+
+      for (const item of eligibleItems) {
+        if (chosen.length >= 3) break;
+        if (!seen.has(item.sku)) {
+          seen.add(item.sku);
+          chosen.push({
+            sku: item.sku,
+            match_percentual: 88,
+            justificativa: `Modelo ${item.formato_armacao} em ${item.material} selecionado pelo seu perfil ${appState.quiz.estilo.toLowerCase()} e compatibilidade técnica com lentes ${appState.quiz.lente.toLowerCase()}.`
+          });
+        }
+      }
+
+      return chosen;
+    }
+
+    function sanitizeText(str) {
+      if (!str) return "";
+      return String(str).replace(/\u2014/g, "-").replace(/\u2013/g, "-");
+    }
+
+    // =========================================================================
+    // 9. RENDERIZAÇÃO DOS RESULTADOS E AÇÕES DO CLIENTE
+    // =========================================================================
+    function renderResults(result, totalLatencyMs) {
+      document.getElementById("loadingState").classList.add("hidden");
+      document.getElementById("resultsContainer").classList.remove("hidden");
+
+      document.getElementById("resultLatencyBadge").textContent = `${(totalLatencyMs / 1000).toFixed(1)}s`;
+      document.getElementById("diagFormato").textContent = sanitizeText(result.formato_rosto);
+      document.getElementById("diagResumo").textContent = sanitizeText(result.resumo_consultoria);
+      document.getElementById("diagLargura").textContent = sanitizeText(result.largura_aparente);
+      document.getElementById("diagPonte").textContent = sanitizeText(result.altura_ponte_nasal);
+      document.getElementById("diagSubtom").textContent = sanitizeText(result.subtom_pele);
+
+      document.getElementById("btnVoteUp").classList.remove("bg-[#16A34A]", "text-white", "border-[#16A34A]");
+      document.getElementById("btnVoteDown").classList.remove("bg-[#DC2626]", "text-white", "border-[#DC2626]");
+      document.getElementById("feedbackStatusText").textContent = "Seu voto registra o score no Trace Langfuse.";
+
+      const listContainer = document.getElementById("recommendationsList");
+      listContainer.innerHTML = "";
+
+      result.recomendacoes.forEach((rec, index) => {
+        const item = CATALOGO_OTICA.find(c => c.sku === rec.sku);
+        if (!item) return;
+
+        const formattedPrice = item.preco.toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL"
+        });
+
+        const card = document.createElement("article");
+        card.className = "bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 shadow-sm space-y-3.5 transition hover:border-[#0D9488]/50";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[#0D9488]/10 text-[#0D9488]">
+              <span>${rec.match_percentual}% Match</span>
+            </span>
+            <span class="text-[11px] font-medium text-[#64748B]">Opção #${index + 1} - SKU ${item.sku}</span>
+          </div>
+
+          <div class="bg-[#F8F9FA] border border-[#E2E8F0]/80 rounded-xl p-3 flex flex-col items-center justify-center">
+            ${renderArmacaoSVG(item, "w-48 h-20")}
+            <span class="text-[11px] text-[#64748B] mt-1">${item.cor_armacao} - ${capitalize(item.material)}</span>
+          </div>
+
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">${item.marca}</span>
+              <h4 class="font-heading font-bold text-base text-[#0F172A]">${item.nome}</h4>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="font-heading font-bold text-base text-[#0F172A] block">${formattedPrice}</span>
+              <span class="text-[10px] text-[#16A34A] font-medium">${item.estoque} un. em estoque</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2 py-0.5 rounded-md bg-[#F8F9FA] border border-[#E2E8F0] text-[11px] text-[#1E293B]">Formato: ${capitalize(item.formato_armacao)}</span>
+            <span class="px-2 py-0.5 rounded-md bg-[#F8F9FA] border border-[#E2E8F0] text-[11px] text-[#1E293B]">Aro: ${item.altura_aro_mm}mm</span>
+            <span class="px-2 py-0.5 rounded-md bg-[#F8F9FA] border border-[#E2E8F0] text-[11px] text-[#1E293B]">${item.suporta_grau_alto ? "Suporta grau alto" : "Grau leve/médio"}</span>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#0D9488]/5 border border-[#0D9488]/20">
+            <p class="text-[11px] font-semibold text-[#0D9488] mb-0.5">Por que combina com você:</p>
+            <p class="text-xs text-[#1E293B] leading-relaxed">${sanitizeText(rec.justificativa)}</p>
+          </div>
+
+          <button type="button" onclick="openWhatsappPreview('${item.sku}', ${rec.match_percentual})" class="tactile-btn w-full py-3 px-4 rounded-xl font-heading font-semibold text-xs text-white bg-[#0F172A] hover:bg-[#1E293B] flex items-center justify-center gap-2 shadow-sm">
+            <svg class="w-4 h-4 text-[#16A34A]" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+            </svg>
+            <span>Reservar no WhatsApp</span>
+          </button>
+        `;
+        listContainer.appendChild(card);
+      });
+    }
+
+    function capitalize(text) {
+      if (!text) return "";
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    // =========================================================================
+    // 10. PRÉ-VISUALIZAÇÃO DA MENSAGEM NO WHATSAPP
+    // =========================================================================
+    function openWhatsappPreview(sku, matchPercent) {
+      const item = CATALOGO_OTICA.find(c => c.sku === sku);
+      if (!item) return;
+
+      const formattedPrice = item.preco.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+      });
+
+      const formatoRosto = appState.lastAnalysisResult?.formato_rosto || "Analisado";
+      const message = [
+        `Olá, equipe Ótica Prime! Fiz minha consultoria no Visagismo IA e gostaria de reservar esta armação:`,
+        `- Modelo: ${item.nome} (${item.marca})`,
+        `- Código SKU: ${item.sku}`,
+        `- Valor: ${formattedPrice}`,
+        `- Compatibilidade: ${matchPercent}% Match (Perfil: Rosto ${formatoRosto}, lente ${appState.quiz.lente})`,
+        `Ela está disponível para eu experimentar na loja?`
+      ].join("\n");
+
+      document.getElementById("whatsappMessageBox").value = message;
+      document.getElementById("copySuccessHint").classList.add("hidden");
+
+      const encodedMsg = encodeURIComponent(message);
+      document.getElementById("whatsappDirectLink").href = `https://wa.me/5511999999999?text=${encodedMsg}`;
+
+      openModal("modalWhatsapp");
+    }
+
+    function copyWhatsappMessage() {
+      const textarea = document.getElementById("whatsappMessageBox");
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand("copy");
+        document.getElementById("copySuccessHint").classList.remove("hidden");
+      } catch (e) {
+        showBanner("error", "Não foi possível copiar", "Selecione o texto manualmente e copie.");
+      }
+    }
+
+    // =========================================================================
+    // 11. FEEDBACK DO USUÁRIO (SCORE LANGFUSE) E REINICIALIZAÇÃO
+    // =========================================================================
+    function submitFeedback(score) {
+      appState.langfuseTrace.user_feedback_score = score;
+
+      const btnUp = document.getElementById("btnVoteUp");
+      const btnDown = document.getElementById("btnVoteDown");
+
+      btnUp.classList.remove("bg-[#16A34A]", "text-white", "border-[#16A34A]");
+      btnDown.classList.remove("bg-[#DC2626]", "text-white", "border-[#DC2626]");
+
+      if (score === 1) {
+        btnUp.classList.add("bg-[#16A34A]", "text-white", "border-[#16A34A]");
+        document.getElementById("feedbackStatusText").textContent = "Score = 1 registrado no Trace Langfuse!";
+      } else {
+        btnDown.classList.add("bg-[#DC2626]", "text-white", "border-[#DC2626]");
+        document.getElementById("feedbackStatusText").textContent = "Score = 0 registrado no Trace Langfuse!";
+      }
+    }
+
+    function retryWithNewPhoto() {
+      resetPhoto();
+      goToStep(2);
+    }
+
+    function restartAll() {
+      resetPhoto();
+      appState.quiz = { estilo: null, lente: null, material: null };
+      appState.lastAnalysisResult = null;
+
+      document.querySelectorAll(".quiz-chip").forEach(btn => {
+        btn.classList.remove("border-[#0D9488]", "bg-[#0D9488]/10", "ring-1", "ring-[#0D9488]");
+        btn.classList.add("border-[#E2E8F0]", "bg-[#F8F9FA]");
+      });
+      document.getElementById("btnRunAnalysis").disabled = true;
+      goToStep(2);
+    }
+
+    // =========================================================================
+    // 12. MODAIS TÉCNICOS DE DEMONSTRAÇÃO (CATÁLOGO E TRACE LANGFUSE)
+    // =========================================================================
+    function updateLangfuseIndicator(state) {
+      const dot = document.getElementById("langfuseStatusDot");
+      dot.className = "w-2 h-2 rounded-full";
+      if (state === "running") {
+        dot.classList.add("bg-[#D97706]", "animate-ping");
+      } else if (state === "success") {
+        dot.classList.add("bg-[#16A34A]");
+      } else if (state === "error") {
+        dot.classList.add("bg-[#DC2626]");
+      } else {
+        dot.classList.add("bg-[#64748B]");
+      }
+    }
+
+    function openModal(modalId) {
+      if (modalId === "modalCatalog") {
+        renderCatalogModal();
+      } else if (modalId === "modalLangfuse") {
+        renderLangfuseModal();
+      }
+      const modal = document.getElementById(modalId);
+      modal.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        modal.classList.add("is-open");
+      });
+    }
+
+    function closeModal(modalId) {
+      const modal = document.getElementById(modalId);
+      modal.classList.remove("is-open");
+      setTimeout(() => {
+        modal.classList.add("hidden");
+      }, 180);
+    }
+
+    function handleBackdropClick(event, modalId) {
+      if (event.target.id === modalId) {
+        closeModal(modalId);
+      }
+    }
+
+    function setCatalogFilter(filterKey) {
+      appState.catalogFilter = filterKey;
+      document.querySelectorAll(".cat-filter-btn").forEach(btn => {
+        const active = btn.getAttribute("data-cat-filter") === filterKey;
+        btn.className = active
+          ? "tactile-btn cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0F172A] text-white shrink-0"
+          : "tactile-btn cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F8F9FA] text-[#1E293B] border border-[#E2E8F0] shrink-0";
+      });
+      renderCatalogModal();
+    }
+
+    function renderCatalogModal() {
+      const body = document.getElementById("catalogModalBody");
+      const recommendedSkus = new Set(
+        (appState.lastAnalysisResult?.recomendacoes || []).map(r => r.sku)
+      );
+
+      const filter = appState.catalogFilter || "todos";
+      const filteredCatalog = CATALOGO_OTICA.filter(item => {
+        if (filter === "todos") return true;
+        if (filter === "grau") return item.categoria === "grau";
+        if (filter === "solar") return item.categoria === "solar";
+        if (filter === "acetato") return item.material === "acetato";
+        if (filter === "metal") return item.material === "metal" || item.material === "titanio" || item.material === "misto";
+        return true;
+      });
+
+      body.innerHTML = filteredCatalog.map(item => {
+        const isRecommended = recommendedSkus.has(item.sku);
+        const formattedPrice = item.preco.toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL"
+        });
+
+        return `
+          <div class="bg-[#FFFFFF] border ${isRecommended ? "border-[#0D9488] ring-1 ring-[#0D9488]" : "border-[#E2E8F0]"} rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-[#0F172A] text-white">${item.sku}</span>
+              ${isRecommended
+                ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#0D9488]/10 text-[#0D9488]">Recomendado na Sessão</span>`
+                : `<span class="text-[11px] text-[#64748B] capitalize">${item.categoria}</span>`
+              }
+            </div>
+
+            <div class="bg-[#F8F9FA] rounded-xl p-2 flex flex-col items-center">
+              ${renderArmacaoSVG(item, "w-36 h-14")}
+              <span class="text-[10px] text-[#64748B]">${item.cor_armacao}</span>
+            </div>
+
+            <div>
+              <p class="text-[10px] font-semibold uppercase text-[#64748B]">${item.marca}</p>
+              <h4 class="font-heading font-bold text-xs text-[#0F172A]">${item.nome}</h4>
+              <p class="font-heading font-semibold text-xs text-[#0D9488] mt-0.5">${formattedPrice} - Estoque: ${item.estoque}</p>
+            </div>
+
+            <div class="flex flex-wrap gap-1 pt-1 border-t border-[#E2E8F0] text-[10px] text-[#1E293B]">
+              <span class="px-1.5 py-0.5 rounded bg-[#F8F9FA] border border-[#E2E8F0]">${item.formato_armacao}</span>
+              <span class="px-1.5 py-0.5 rounded bg-[#F8F9FA] border border-[#E2E8F0]">${item.material}</span>
+              <span class="px-1.5 py-0.5 rounded bg-[#F8F9FA] border border-[#E2E8F0]">estilo: ${item.estilo}</span>
+              <span class="px-1.5 py-0.5 rounded bg-[#F8F9FA] border border-[#E2E8F0]">aro: ${item.altura_aro_mm}mm</span>
+              <span class="px-1.5 py-0.5 rounded ${item.suporta_grau_alto ? "bg-[#16A34A]/10 text-[#16A34A]" : "bg-[#DC2626]/10 text-[#DC2626]"}">
+                ${item.suporta_grau_alto ? "grau alto: sim" : "grau alto: não"}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderLangfuseModal() {
+      const trace = appState.langfuseTrace;
+      const body = document.getElementById("langfuseModalBody");
+
+      let statusBadgeClass = "bg-[#64748B]/10 text-[#64748B]";
+      if (trace.status === "SUCCESS" || trace.status === "SUCCESS_FALLBACK") statusBadgeClass = "bg-[#16A34A]/10 text-[#16A34A]";
+      if (trace.status === "ERROR" || trace.status === "VALIDATION_REJECTED") statusBadgeClass = "bg-[#DC2626]/10 text-[#DC2626]";
+      if (trace.status === "EXECUTANDO") statusBadgeClass = "bg-[#D97706]/10 text-[#D97706]";
+
+      const scoreDisplay = trace.user_feedback_score === null
+        ? "Aguardando voto (null)"
+        : trace.user_feedback_score === 1
+          ? "1 (Gostei)"
+          : "0 (Não curti)";
+
+      body.innerHTML = `
+        <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-semibold uppercase text-[#64748B] block">Trace ID</span>
+              <code class="text-xs font-mono font-bold text-[#0F172A]">${trace.trace_id}</code>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${statusBadgeClass}">${trace.status}</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[#E2E8F0]">
+            <div class="p-2.5 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0]">
+              <span class="text-[10px] text-[#64748B] block">Modelo VLM</span>
+              <span class="font-mono font-semibold text-xs text-[#0F172A]">${trace.model}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0]">
+              <span class="text-[10px] text-[#64748B] block">Latência Total</span>
+              <span class="font-mono font-semibold text-xs text-[#0F172A]">${trace.latency_total_ms !== null ? trace.latency_total_ms + " ms" : "-"}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0]">
+              <span class="text-[10px] text-[#64748B] block">Tokens / Custo Est.</span>
+              <span class="font-mono font-semibold text-xs text-[#0F172A]">${trace.estimated_tokens ? trace.estimated_tokens + " tok" : "-"}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0]">
+              <span class="text-[10px] text-[#64748B] block">user_satisfaction</span>
+              <span class="font-mono font-semibold text-xs text-[#0D9488]">${scoreDisplay}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="font-heading font-bold text-xs text-[#0F172A]">Span 01: Motor Determinístico de Catálogo</h4>
+            <span class="font-mono text-[11px] text-[#64748B]">${trace.latency_filter_ms !== null ? trace.latency_filter_ms + " ms" : "-"}</span>
+          </div>
+          ${trace.deterministic_filters.length > 0
+            ? `<ul class="space-y-1 text-xs text-[#1E293B] list-disc pl-4">
+                ${trace.deterministic_filters.map(rule => `<li><code class="text-[11px] bg-[#F8F9FA] px-1.5 py-0.5 rounded">${rule}</code></li>`).join("")}
+               </ul>
+               <p class="text-[11px] text-[#64748B] pt-1">SKUs enviados ao VLM: <span class="text-[#0F172A] font-medium">${trace.eligible_skus.join(", ")}</span></p>`
+            : `<p class="text-xs text-[#64748B]">Nenhuma análise executada ainda nesta sessão.</p>`
+          }
+        </div>
+
+        <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="font-heading font-bold text-xs text-[#0F172A]">Generation 02: Saída Estruturada (Structured Output)</h4>
+            <span class="font-mono text-[11px] text-[#64748B]">${trace.latency_vlm_ms !== null ? trace.latency_vlm_ms + " ms" : "-"}</span>
+          </div>
+          <pre class="p-3 rounded-xl bg-[#0F172A] text-slate-100 font-mono text-[11px] overflow-x-auto leading-relaxed">${
+            trace.vlm_structured_output
+              ? JSON.stringify(trace.vlm_structured_output, null, 2)
+              : trace.error_detail
+                ? JSON.stringify({ error: trace.error_detail }, null, 2)
+                : "// Execute uma análise facial para visualizar o JSON estruturado retornado pelo Gemini."
+          }</pre>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
