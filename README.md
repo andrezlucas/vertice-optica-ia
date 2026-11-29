@@ -1,53 +1,47 @@
-# Visagismo IA: Consultor Óptico Inteligente (SaaS B2B)
+# Visagismo IA: Consultor Óptico Inteligente (Revisão v2)
 
-Plataforma SaaS B2B de consultoria óptica automatizada que analisa a geometria facial do cliente por meio de uma selfie guiada, cruza os traços com restrições técnicas de lentes e recomenda até **3 armações reais do estoque da ótica** em menos de 8 segundos.
+Demonstração acadêmica de engenharia de software profissional com IA: um consultor óptico web que analisa uma selfie frontal, aplica regras determinísticas sobre um catálogo real em JSON (`24` SKUs) e recomenda de `1` a `3` armações compatíveis com observabilidade real no Langfuse.
 
----
-
-## 1. O Problema e a Proposta de Valor
-
-* **A dor do mercado:** Clientes sentem insegurança ao escolher óculos sozinhos, o que gera abandono no e-commerce e atendimento consultivo demorado no balcão da loja física. Soluções tradicionais de provador virtual 3D possuem custo elevado e implementação complexa para óticas independentes e redes regionais.
-* **Nossa solução:** Um fluxo web leve e mobile-first (acessível por QR Code na vitrine/balcão, link no WhatsApp ou widget no site) que atua como um consultor de visagismo digital. O sistema identifica o formato do rosto, aplica regras ópticas reais (como espessura de lente por grau) e apresenta opções disponíveis no estoque da loja com justificativa personalizada.
+> [!NOTE]
+> Este repositório prioriza especificação antes do código, decisões arquiteturais registradas, testes automatizados, commits atômicos e observabilidade real. O código executável da fatia vertical mínima será entregue na Fase 4 conforme [09-plano-desenvolvimento.md](docs/09-plano-desenvolvimento.md).
 
 ---
 
-## 2. Modelo de Negócio (Lean Canvas)
+## 1. Ideação e Modelo de Negócio (Conceitual)
 
-| Bloco | Definição |
+| Bloco (Lean Canvas) | Definição na Ideação |
 | :--- | :--- |
-| **Segmento de Clientes** | Óticas independentes, redes regionais e e-commerces ópticos. |
-| **Proposta de Valor** | Aumento da taxa de conversão e do ticket médio com recomendação assertiva baseada em visagismo e estoque real, sem necessidade de hardware dedicado. |
-| **Canais** | QR Code na loja física, atendimento via WhatsApp Business e integração em e-commerce. |
-| **Fontes de Receita** | Assinatura mensal SaaS por loja (planos por faixa de análises/mês) + taxa opcional de setup para catalogação inicial das armações. |
-| **Estrutura de Custos** | Consumo de API de IA multimodal (tokens), hospedagem em nuvem, observabilidade (Langfuse) e aquisição comercial. |
-| **Métricas-Chave (KPIs)** | Taxa de conclusão da captura de foto, taxa de clique nas armações sugeridas, conversão em venda/reserva e custo médio por análise. |
+| **Problema** | Dúvida do cliente na escolha estética e técnica da armação e atendimento demorado no balcão. |
+| **Proposta de Valor** | Consultoria rápida (`1` selfie + questionário óptico) cruzada com regras de lentes e estoque disponível. |
+| **Segmento e Canais** | Óticas e clientes finais via navegador web (link ou QR Code no balcão). |
+| **Estrutura de Custos** | Chamadas à API multimodal de IA (tokens), hospedagem da API e observabilidade (Langfuse). |
+| **Métricas-Chave** | Acurácia facial, aderência estrita ao catálogo (`0%` alucinação), latência e `user_satisfaction`. |
+
+*(Itens comerciais avançados como multi-loja, painel admin, bot de WhatsApp e hipóteses de preço estão fora do escopo desta demonstração em [fora-do-escopo.md](docs/fora-do-escopo.md).)*
 
 ---
 
-## 3. Decisões Estratégicas de Produto e Arquitetura
-
-1. **UX sem atrito (1 foto + 3 perguntas):** Em vez de exigir fotos de múltiplos ângulos (o que eleva a desistência no funil), o fluxo utiliza **1 selfie frontal guiada** (com foto lateral opcional) combinada a **3 perguntas rápidas** (estilo, faixa de grau e material preferido).
-2. **Arquitetura Híbrida (Anti-Alucinação):** Combina pré-validação facial determinística (**MediaPipe**), análise visual estruturada via GenAI Multimodal (**Gemini 2.5 Flash / GPT-4o com Structured Output**) e filtragem rígida em banco de dados (**PostgreSQL**). A IA nunca inventa modelos fora do estoque.
-3. **Privacy by Design (LGPD):** A foto do cliente é processada exclusivamente em memória temporária (RAM) para extração dos metadados geométricos e descartada imediatamente após a resposta.
-4. **Observabilidade com Langfuse:** Rastreamento completo de latência, custo por requisição, versionamento de prompts e coleta de feedback explícito do usuário (`Gostei` / `Não curti`).
-
----
-
-## 4. Índice da Documentação Técnica (SDD)
-
-Toda a especificação funcional, arquitetural e o plano de execução estão organizados na pasta `docs/`:
-
-* **[01. Regras de Negócio e Visagismo](docs/01-regras-de-negocio.md):** Matriz de compatibilidade facial, restrições por grau de lente, regras de estoque e conformidade LGPD.
-* **[02. Arquitetura do Sistema e Observabilidade](docs/02-arquitetura.md):** Diagrama técnico, fluxo de dados, contratos JSON, schema SQL, prompts e instrumentação com Langfuse.
-* **[03. Conceito de Design e Wireframes](docs/03-conceito-design.md):** Princípios de UX, Design System (paleta, tipografia, componentes) e wireframes das 4 telas principais.
-* **[04. Plano de Desenvolvimento e Tasks](docs/04-tasks-desenvolvimento.md):** Quebra granular em tarefas técnicas priorizadas para o **MVP de 7 dias** (foco em validação e primeira venda) e backlog da V2.
+## 2. Arquitetura e Stack (v2)
+- **Frontend:** HTML5 + Tailwind CSS + JavaScript (`visagismo_ia_consultor_ptico_inteligente_mvp.html` integrado via HTTP ao backend na Fase 4, sem chaves no navegador).
+- **Backend:** `Python` (`3.14`) + `FastAPI` + `Pydantic` (proxy de IA e descarte da imagem em memória RAM).
+- **Catálogo e Regras:** `/backend/data/catalogo.json` (`24` SKUs validados por schema Pydantic) + motor determinístico puro (`pytest`), sem banco de dados.
+- **IA Multimodal (`DEC-01`):** Gemini API (configurada via `GEMINI_MODEL` e `GEMINI_API_KEY` no `.env`) com saída estruturada validada.
+- **Observabilidade:** `Langfuse Python SDK v3+` (`traces`, `spans`, `generations`, custo/latência e `create_score`).
 
 ---
 
-## 5. Stack Tecnológica
+## 3. Índice da Documentação v2
 
-* **Frontend:** Next.js (React) + Tailwind CSS (interface responsiva mobile-first).
-* **Backend:** Python + FastAPI + Pydantic (validação estrita de contratos).
-* **Visão Computacional e IA:** MediaPipe Face Detection (pré-filtro local) + VLM Multimodal com JSON Schema (extração facial e justificativa consultiva).
-* **Banco de Dados:** PostgreSQL (catálogo de armações, regras de compatibilidade e métricas anônimas).
-* **Observabilidade e Evals:** Langfuse SDK (tracing, gestão de prompts, controle de custos e scores de aprovação).
+- [00. Diagnóstico Técnico e de Produto](docs/00-diagnostico.md)
+- [Decisões Arquiteturais e de Produto](docs/decisoes.md) | [Perguntas Abertas](docs/PERGUNTAS-ABERTAS.md) | [Fora do Escopo](docs/fora-do-escopo.md)
+- [01. Regras de Negócio, Visagismo e Catálogo (v2)](docs/01-regras-de-negocio.md)
+- [02. Especificação Funcional e de Software (SDD)](docs/02-sdd.md)
+- [03. PRD Enxuto](docs/03-prd.md)
+- [04. Arquitetura, Contratos e Orçamento](docs/04-arquitetura.md)
+- [05. Decisão Técnica: GenAI vs. Classificação](docs/05-decisao-genai-vs-classificacao.md)
+- [06. Privacidade e LGPD (1 Página)](docs/06-privacidade.md)
+- [07. Observabilidade com Langfuse (1 Página)](docs/07-observabilidade-langfuse.md)
+- [08. Design System, Wireframes e Acessibilidade (1 Página)](docs/08-design.md)
+- [09. Plano de Desenvolvimento](docs/09-plano-desenvolvimento.md)
+- [10. Resumo do Processo](docs/10-resumo-processo.md)
+- Entradas e Acompanhamento: [Progresso](docs/PROGRESSO.md), [Prompts Originais](docs/_entradas/prompts-gemini.md), [Documento Sugerido](docs/_entradas/documento-sugerido.md)
