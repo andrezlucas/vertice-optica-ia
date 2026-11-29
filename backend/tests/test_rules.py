@@ -16,6 +16,7 @@ from backend.app.models import (
     TipoLente,
 )
 from backend.app.rules import (
+    ALTURA_MIN_MULTIFOCAL_MM,
     calcular_score,
     carregar_catalogo,
     filtrar_elegiveis,
@@ -131,6 +132,7 @@ def test_rn03_grau_alto_bloqueia_aro_aberto_mesmo_priorizado_na_matriz() -> None
 
 
 def test_rn04_multifocal_exige_altura_minima_30mm() -> None:
+    assert ALTURA_MIN_MULTIFOCAL_MM == 30
     catalogo = [
         _item(sku="BAIXO-29", altura_aro_mm=29),
         _item(sku="BORDA-30", altura_aro_mm=30),

@@ -28,6 +28,18 @@ MATERIAIS_METALICOS = frozenset(
     {MaterialArmacao.METAL, MaterialArmacao.TITANIO, MaterialArmacao.MISTO}
 )
 
+ALTURA_MIN_MULTIFOCAL_MM = 30  # [PREMISSA: validar com optico]
+
+SCORE_ROSTO_PRIORIZADA = 50
+SCORE_ROSTO_NEUTRA = 30
+SCORE_ROSTO_EVITADA = 10
+
+SCORE_ESTILO_MATCH = 30
+SCORE_ESTILO_DIVERGENTE = 10
+
+SCORE_MATERIAL_MATCH = 20
+SCORE_MATERIAL_DIVERGENTE = 5
+
 # Heuristica de visagismo definida em docs/01-regras-de-negocio.md (nao validada por optico).
 MATRIZ_VISAGISMO: dict[
     FormatoRosto, tuple[frozenset[FormatoArmacao], frozenset[FormatoArmacao]]
@@ -123,11 +135,11 @@ def filtrar_elegiveis(catalogo: Iterable[Armacao], quiz: QuizInput) -> list[Arma
             and (not item.suporta_grau_alto or item.tipo_aro != TipoAro.FECHADO)
         ):
             continue
-        # RN04: multifocal exige altura minima de aro >= 30 mm
+        # RN04: multifocal exige altura minima de aro >= ALTURA_MIN_MULTIFOCAL_MM
         if (
             quiz.uso == CategoriaUso.GRAU
             and quiz.tipo_lente == TipoLente.MULTIFOCAL
-            and item.altura_aro_mm < 30
+            and item.altura_aro_mm < ALTURA_MIN_MULTIFOCAL_MM
         ):
             continue
         elegiveis.append(item)
@@ -139,32 +151,42 @@ def _calcular_subscore_rosto(
 ) -> tuple[int, str]:
     priorizadas, evitadas = MATRIZ_VISAGISMO[formato_rosto]
     if formato_armacao in priorizadas:
-        return 50, "priorizada"
+        return SCORE_ROSTO_PRIORIZADA, "priorizada"
     if formato_armacao in evitadas:
-        return 10, "evitada"
-    return 30, "neutra"
+        return SCORE_ROSTO_EVITADA, "evitada"
+    return SCORE_ROSTO_NEUTRA, "neutra"
 
 
 def _calcular_subscore_material(
     preferencia: MaterialPreferido, material_item: MaterialArmacao
 ) -> int:
     if preferencia == MaterialPreferido.INDIFERENTE:
-        return 20
+        return SCORE_MATERIAL_MATCH
     if preferencia == MaterialPreferido.ACETATO:
-        return 20 if material_item == MaterialArmacao.ACETATO else 5
+        return (
+            SCORE_MATERIAL_MATCH
+            if material_item == MaterialArmacao.ACETATO
+            else SCORE_MATERIAL_DIVERGENTE
+        )
     if preferencia == MaterialPreferido.METAL:
-        return 20 if material_item in MATERIAIS_METALICOS else 5
-    return 5
+        return (
+            SCORE_MATERIAL_MATCH
+            if material_item in MATERIAIS_METALICOS
+            else SCORE_MATERIAL_DIVERGENTE
+        )
+    return SCORE_MATERIAL_DIVERGENTE
 
 
 def calcular_score(
     item: Armacao, formato_rosto: FormatoRosto, quiz: QuizInput
 ) -> ArmacaoRanqueada:
-    """Calcula score deterministico (0 a 100) com sub-scores explicitos."""
+    """Calcula score deterministico (faixa real de 25 a 100 pontos) com sub-scores explicitos."""
     sub_rosto, classificacao = _calcular_subscore_rosto(
         formato_rosto, item.formato_armacao
     )
-    sub_estilo = 30 if item.estilo == quiz.estilo else 10
+    sub_estilo = (
+        SCORE_ESTILO_MATCH if item.estilo == quiz.estilo else SCORE_ESTILO_DIVERGENTE
+    )
     sub_material = _calcular_subscore_material(quiz.material_preferido, item.material)
 
     detalhe = DetalheScore(

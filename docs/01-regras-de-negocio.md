@@ -71,13 +71,13 @@ As restrições técnicas têm **precedência absoluta** sobre qualquer preferê
 
 ## 5. Fórmula Determinística do Score e Regra de Menos de 3 Itens
 
-Para cada item elegível após `RN01` a `RN04`, calcula-se `score_total` inteiro (`0` a `100`):
+Para cada item elegível após `RN01` a `RN04`, calcula-se `score_total` inteiro (faixa real de `25` a `100` pontos, sendo `25` o mínimo `10 + 10 + 5` e `100` o máximo `50 + 30 + 20`):
 
 $$\text{score\_total} = \text{subscore\_rosto} + \text{subscore\_estilo} + \text{subscore\_material}$$
 
-- **`subscore_rosto` (0 a 50 pts):** `priorizada = 50`, `neutra = 30`, `evitada = 10` (penaliza sem excluir do pool elegível).
-- **`subscore_estilo` (0 a 30 pts):** `item.estilo == quiz.estilo -> 30`; caso contrário `10`.
-- **`subscore_material` (0 a 20 pts):** se `material_preferido == "indiferente"` -> `20`; se `acetato` e `item.material == "acetato"` -> `20` (senão `5`); se `metal` e `item.material` em `{metal, titanio, misto}` -> `20` (senão `5`).
+- **`subscore_rosto` (10 a 50 pts):** `priorizada = 50`, `neutra = 30`, `evitada = 10` (penaliza sem excluir do pool elegível).
+- **`subscore_estilo` (10 a 30 pts):** `item.estilo == quiz.estilo -> 30`; caso contrário `10`.
+- **`subscore_material` (5 a 20 pts):** se `material_preferido == "indiferente"` -> `20`; se `acetato` e `item.material == "acetato"` -> `20` (senão `5`); se `metal` e `item.material` em `{metal, titanio, misto}` -> `20` (senão `5`).
 - **Desempate:** maior `score_total`, maior `subscore_rosto`, maior `estoque`, menor `sku` em ordem alfabética.
 - **RN06 (Menos de 3 itens):** preferências estéticas (`evitada`, `estilo`, `material_preferido`) apenas reduzem pontuação e nunca zeram o pool se houver itens ópticos válidos. Se o filtro óptico estrito (`RN01` a `RN04`) retornar `1` ou `2` itens, o sistema retorna exatamente esses `1` ou `2` itens sem inventar o terceiro; se retornar `0`, devolve lista vazia para exibição do estado vazio.
 
