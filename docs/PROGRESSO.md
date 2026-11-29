@@ -1,6 +1,6 @@
 # Progresso da Revisão v2 (Visagismo IA)
 
-Última atualização: Fase 4, Tasks 3 e 4 concluídas (aguardando `"continuar"` para Tasks 5 e 6).
+Última atualização: Fase 4, Tasks 5 e 6 concluídas.
 
 ## Feito
 - **Fase 0 a Fase 3:** concluídas na branch `docs/revisao-v2`.
@@ -12,13 +12,13 @@
 - **Fase 4 (Task 4):**
   - Implementada observabilidade real com `Langfuse SDK 5.2.0` em `backend/app/telemetry.py` (`get_client`, `start_as_current_observation`, `propagate_attributes`, `create_score`) e endpoint `POST /api/v1/feedback`, sem enviar imagens ou PII.
   - Criados `3` testes de telemetria com mock em `backend/tests/test_telemetry.py` (`18 passed in 0.72s`).
-
-## Em andamento
-- Checkpoint pós-Task 4: aguardando `"continuar"` para implementar Task 5 (integrar frontend HTML ao backend) e Task 6 (Modo Demo explícito + acessibilidade).
+- **Fase 4 (Task 5):** frontend integrado ao backend FastAPI, perguntas do quiz separadas e removidos subtom de pele, câmera traseira, chamada direta ao Gemini, fallback falso e trace simulado.
+- **Fase 4 (Task 6):** Modo Demo ativado explicitamente pelo usuário, rotulado nos resultados e atendido por endpoint determinístico sem imagem, Gemini, trace ou telemetria. Incluídos estados de erro e vazio e acessibilidade básica.
+- **Doc 10:** resumo do processo atualizado com os registros em `_entradas/` e o trabalho desta revisão.
 
 ## O que falta
 - **Entradas do autor:** `docs/_entradas/documento-sugerido.md` e preenchimento das fotos em `backend/eval/fotos/` + `backend/eval/rotulos.csv` + `backend/eval/fontes.csv`.
-- **Fase 4 (restante):** Tasks 5 e 6 (frontend + Modo Demo), Task 7 (script e avaliação do doc 05), Task 8 (`README` 3 passos, `roteiro-apresentacao.md`, `gap-prototipo.md`).
+- **Fase 4 (restante):** Task 7 (script e avaliação do doc 05), Task 8 (`README` 3 passos, `roteiro-apresentacao.md`, `gap-prototipo.md`).
 - **Fase 5:** verificação cruzada e `docs/11-melhorias-sugeridas.md`.
 
 ## Bloqueios
