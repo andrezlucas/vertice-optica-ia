@@ -1,65 +1,89 @@
-# 01. Regras de Negócio, Visagismo e Governança
+# 01. Regras de Negócio, Visagismo e Catálogo (v2)
 
-Este documento define as regras determinísticas, critérios ópticos e diretrizes de privacidade que governam o motor de recomendação do sistema.
-
----
-
-## 1. Matriz de Compatibilidade de Visagismo
-
-O motor de recomendação aplica o princípio de **harmonia por contraste ou equilíbrio proporcional** entre o formato predominante do rosto identificado pela IA e a geometria das armações cadastradas no estoque da ótica.
-
-| Formato do Rosto | Características Principais | Armações Priorizadas | Armações Evitadas | Objetivo Estético |
-| :--- | :--- | :--- | :--- | :--- |
-| **Redondo** | Largura e altura semelhantes, bochechas preenchidas e maxilar suave. | Retangular, Quadrada, Geométrica, Wayfarer. | Redonda pequena, Oval muito curva. | Criar linhas angulares que alongam e definem os traços. |
-| **Quadrado** | Testa larga, maçãs do rosto alinhadas e mandíbula bem marcada. | Redonda, Oval, Aviador, Gatinho suave. | Quadrada rígida, Retangular de cantos vivos. | Suavizar os ângulos faciais e equilibrar a linha do maxilar. |
-| **Oval** | Proporções equilibradas, queixo levemente arredondado. | Quase todos os formatos (piloto, retangular, redonda, geométrica). | Armações excessivamente largas que ultrapassem a linha das têmporas. | Manter a proporção natural sem distorcer o equilíbrio facial. |
-| **Coração / Triângulo Invertido** | Testa mais larga e queixo estreito ou fino. | Aviador, Redonda, Oval, Aro fino ou meio-aro. | Gatinho muito exagerado ou hastes superiores pesadas. | Reduzir o peso visual na parte superior e equilibrar o queixo. |
-| **Diamante** | Maçãs do rosto proeminentes, testa e maxilar mais estreitos. | Oval, Gatinho, Retangular com bordas suavizadas. | Armações muito estreitas que evidenciem demais as maçãs. | Valorizar a região dos olhos e suavizar a largura central. |
-| **Retangular / Oblongo** | Rosto mais alongado verticalmente com linhas retas. | Quadrada alta, Aviador, Redonda de aro maior. | Retangular muito estreita e achatada. | Adicionar amplitude horizontal e equilibrar o comprimento vertical. |
+Este documento define o glossário canônico, as dimensões do questionário, os filtros ópticos determinísticos e o algoritmo de pontuação do motor de recomendação.
 
 ---
 
-## 2. Regras Técnicas Ópticas (Restrições por Tipo de Lente)
+## 1. Glossário e Enums Canônicos
 
-Para evitar que o sistema recomende uma armação esteticamente bonita, mas inviável tecnicamente para a receita do cliente, o questionário coleta a faixa de uso/grau e aplica filtros obrigatórios:
+Todos os arquivos de código, `/backend/data/catalogo.json`, schemas Pydantic, API e testes devem usar estritamente os valores abaixo (minúsculos e sem acento):
 
-1. **Grau Alto (Miopia ou Hipermetropia elevada):**
-   * **Regra:** Bloquear armações de aro muito grande, fio de nylon ou parafusadas (balgriff), pois evidenciam a espessura da borda da lente.
-   * **Prioridade:** Armações de acetato fechado e aros menores/médios que disfarçam a espessura da lente.
-2. **Lentes Multifocais / Progressivas:**
-   * **Regra:** Exigir altura mínima de aro (`altura_aro_mm >= 30`) para comportar os campos de visão de longe, intermediário e perto sem cortes.
-3. **Grau Leve / Descanso:**
-   * **Regra:** Sem restrição estrutural de material; libera tanto metal fino quanto acetato e fio de nylon.
-4. **Óculos de Sol:**
-   * **Regra:** Filtra exclusivamente produtos da categoria `solar` no estoque da loja.
-
----
-
-## 3. Regras de Catálogo, Estoque e Ranqueamento
-
-* **RN01 - Estoque Ativo Obrigatório:** Somente armações com `ativo = true` e `quantidade_estoque > 0` na loja consultada podem entrar no pipeline de recomendação.
-* **RN02 - Zero Alucinação de Produtos:** O modelo de linguagem (LLM) não tem autonomia para sugerir marcas ou modelos externos. Ele recebe apenas os itens previamente filtrados pelo banco de dados da ótica.
-* **RN03 - Critério de Pontuação (Score de Match):**
-  * Compatibilidade com formato do rosto: peso `50%`.
-  * Compatibilidade com estilo declarado pelo cliente (clássico, moderno, discreto, ousado): peso `30%`.
-  * Preferência de material (acetato, metal ou indiferente): peso `20%`.
-* **RN04 - Limite de Exibição:** Retornar exatamente **3 recomendações** ordenadas pelo maior score final (ou até o máximo disponível caso o filtro restrito retorne menos de 3 itens, acionando relaxamento controlado da preferência de material).
+| Campo | Valores Canônicos |
+| :--- | :--- |
+| `formato_rosto` | `redondo`, `quadrado`, `oval`, `coracao`, `diamante`, `retangular` |
+| `largura_aparente` | `estreita`, `media`, `larga` |
+| `altura_ponte_nasal` | `baixa`, `media`, `alta` |
+| `uso` / `categoria` | `grau`, `solar` |
+| `faixa_grau` | `leve_medio`, `alto`, `nao_se_aplica` |
+| `tipo_lente` | `visao_simples`, `multifocal`, `solar_sem_grau` |
+| `estilo` | `classico`, `moderno`, `discreto`, `ousado` |
+| `material` (catálogo) | `acetato`, `metal`, `titanio`, `misto` |
+| `material_preferido` (quiz) | `indiferente`, `acetato`, `metal` (no matching, `metal` aceita `metal`, `titanio` e `misto`) |
+| `formato_armacao` | `redonda`, `quadrada`, `retangular`, `aviador`, `gatinho`, `oval`, `wayfarer`, `geometrica` |
+| `tipo_aro` (campo novo) | `fechado`, `meio_aro`, `fio_nylon`, `balgriff` |
+| `estoque` | inteiro `>= 0` (substitui `quantidade_estoque`) |
 
 ---
 
-## 4. Regras de Validação de Entrada (Qualidade de Imagem)
+## 2. Dimensões Separadas do Questionário (Quiz)
 
-Antes de processar a análise com IA generativa, a imagem enviada passa por validação automática:
-
-* Deve conter **exatamente 1 rosto humano** visível.
-* Inclinação lateral ou vertical do rosto inferior a **20 graus**.
-* Iluminação mínima adequada para distinguir contornos faciais e sobrancelhas.
-* **Bloqueio de óculos escuros:** Caso o cliente envie foto usando óculos escuros ou com o rosto parcialmente coberto, a análise é interrompida com instrução clara para refazer a captura.
+Para evitar mistura entre finalidade, grau e desenho da lente, o questionário coleta 4 campos ortogonais:
+1. **`estilo`:** `classico` | `moderno` | `discreto` | `ousado`.
+2. **`uso`:** `grau` | `solar`.
+3. **`faixa_grau`** (habilitado quando `uso == "grau"`; caso contrário `nao_se_aplica`):
+   - `leve_medio`: até `3,75` dioptrias esféricas e `< 2,00` cilíndricas `[PREMISSA: validar com óptico]`.
+   - `alto`: `>= 4,00` dioptrias esféricas ou `>= 2,00` cilíndricas (em módulo) `[PREMISSA: validar com óptico]`.
+4. **`tipo_lente`** (habilitado quando `uso == "grau"`; caso contrário `solar_sem_grau`):
+   - `visao_simples` | `multifocal`.
+5. **`material_preferido`:** `indiferente` | `acetato` | `metal`.
 
 ---
 
-## 5. Governança de Dados Biométricos e Conformidade (LGPD)
+## 3. Regras Técnicas Ópticas e de Estoque (Filtros Rígidos)
 
-* **Consentimento Granular:** O fluxo só é iniciado após aceite explícito do usuário na tela inicial informando a finalidade exclusiva da análise estética.
-* **Processamento Efêmero (Zero Persistência de Imagem):** A selfie enviada trafega via HTTPS, é carregada apenas em memória volátil (RAM) durante a requisição e é **descartada imediatamente** após a extração do JSON de atributos faciais. Nenhuma foto é gravada em disco, bucket S3 ou banco de dados.
-* **Anonimização de Métricas:** Os registros salvos para análise de desempenho (no PostgreSQL e no Langfuse) armazenam apenas identificadores de sessão (`session_id`), metadados geométricos agregados (ex.: `"formato_rosto": "oval"`) e o feedback de aprovação.
+As restrições técnicas têm **precedência absoluta** sobre qualquer preferência estética ou matriz de visagismo:
+
+- **RN01 (Estoque ativo obrigatório):** entram apenas itens com `ativo == true` e `estoque > 0`.
+- **RN02 (Separação por uso):** `item.categoria == quiz.uso` (`grau` ou `solar`).
+- **RN03 (Grau alto):** se `quiz.faixa_grau == "alto"`, exigir `item.suporta_grau_alto == true` e `item.tipo_aro == "fechado"` (bloqueia `fio_nylon`, `balgriff` e `meio_aro`, que expõem a borda da lente) `[PREMISSA: validar com óptico]`.
+- **RN04 (Multifocal):** se `quiz.tipo_lente == "multifocal"`, exigir `item.altura_aro_mm >= 30` para comportar os campos de longe, intermediário e perto `[PREMISSA: validar com óptico]`.
+- **RN05 (Zero alucinação de produtos):** a IA recebe a imagem apenas para inferir atributos faciais (`formato_rosto`, `largura_aparente`, `altura_ponte_nasal`) e redigir justificativas; a seleção e o score dos SKUs são 100% determinísticos no motor de regras.
+
+---
+
+## 4. Matriz de Visagismo (Heurística de Demonstração)
+
+> [!WARNING]
+> Esta matriz **não foi validada por profissional óptico ou visagista** e deve ser tratada como **heurística de demonstração**. Armações classificadas como `evitada` sofrem penalização no score, mas não invalidam restrições ópticas.
+
+| `formato_rosto` | Armações Priorizadas | Armações Evitadas | Demais |
+| :--- | :--- | :--- | :--- |
+| `redondo` | `retangular`, `quadrada`, `geometrica`, `wayfarer` | `redonda`, `oval` | Neutras |
+| `quadrado` | `redonda`, `oval`, `aviador`, `gatinho` | `quadrada`, `retangular` | Neutras |
+| `oval` | `aviador`, `retangular`, `redonda`, `geometrica`, `wayfarer` | *(nenhuma por formato base)* | Neutras |
+| `coracao` | `aviador`, `redonda`, `oval` | `gatinho`, `wayfarer` | Neutras |
+| `diamante` | `oval`, `gatinho`, `retangular` | `quadrada` | Neutras |
+| `retangular` | `quadrada`, `aviador`, `redonda` | `retangular` | Neutras |
+
+*(Nota: a antiga indicação de "aro fino ou meio-aro" para `coracao` foi removida da matriz de formatos para eliminar o conflito com a RN03 em casos de grau alto.)*
+
+---
+
+## 5. Fórmula Determinística do Score e Regra de Menos de 3 Itens
+
+Para cada item elegível após `RN01` a `RN04`, calcula-se `score_total` inteiro (`0` a `100`):
+
+$$\text{score\_total} = \text{subscore\_rosto} + \text{subscore\_estilo} + \text{subscore\_material}$$
+
+- **`subscore_rosto` (0 a 50 pts):** `priorizada = 50`, `neutra = 30`, `evitada = 10` (penaliza sem excluir do pool elegível).
+- **`subscore_estilo` (0 a 30 pts):** `item.estilo == quiz.estilo -> 30`; caso contrário `10`.
+- **`subscore_material` (0 a 20 pts):** se `material_preferido == "indiferente"` -> `20`; se `acetato` e `item.material == "acetato"` -> `20` (senão `5`); se `metal` e `item.material` em `{metal, titanio, misto}` -> `20` (senão `5`).
+- **Desempate:** maior `score_total`, maior `subscore_rosto`, maior `estoque`, menor `sku` em ordem alfabética.
+- **RN06 (Menos de 3 itens):** preferências estéticas (`evitada`, `estilo`, `material_preferido`) apenas reduzem pontuação e nunca zeram o pool se houver itens ópticos válidos. Se o filtro óptico estrito (`RN01` a `RN04`) retornar `1` ou `2` itens, o sistema retorna exatamente esses `1` ou `2` itens sem inventar o terceiro; se retornar `0`, devolve lista vazia para exibição do estado vazio.
+
+---
+
+## 6. Validação de Imagem e Campos do Catálogo
+
+- A entrada deve conter **1 rosto humano frontal** sem óculos escuros nem obstrução ocular.
+- Novos campos obrigatórios no `/backend/data/catalogo.json` em relação ao protótipo v1: `tipo_aro` (`fechado` por padrão para os 24 itens em acetato/metal/misto estruturado, `meio_aro` ou `fio_nylon` onde aplicável, garantindo coerência com `suporta_grau_alto`) e `ativo` (`true`).
