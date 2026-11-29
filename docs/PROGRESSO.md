@@ -1,26 +1,23 @@
 # Progresso da Revisão v2 (Visagismo IA)
 
-Última atualização: Fase 3 concluída (aguardando comando para iniciar Fase 4).
+Última atualização: Fase 4, Tasks 1 e 2 concluídas (aguardando `"continuar"` para Tasks 3 e 4).
 
 ## Feito
-- **Fase 0:** branch `docs/revisao-v2` criada a partir de `main` (`7404bc4`), leitura integral das fontes e criação de `docs/_entradas/`, `PROGRESSO.md` e `PERGUNTAS-ABERTAS.md`.
-- **Fase 1:** diagnóstico crítico em `docs/00-diagnostico.md` (9 achados confirmados, 6 novos problemas, tabela "docs vs protótipo" e análise de `prompts-gemini.md`).
-- **Fase 2:** decisões `DEC-01` a `DEC-05` em `docs/decisoes.md` e pendências em `docs/PERGUNTAS-ABERTAS.md`.
-- **Fase 3 (1 commit por documento):**
-  - Renomeados `02`, `03` e `04` antigos via `git mv` preservando histórico na branch `docs/revisao-v2`.
-  - Criados/atualizados: `docs/fora-do-escopo.md`, `01-regras-de-negocio.md`, `02-sdd.md`, `03-prd.md`, `04-arquitetura.md`, `05-decisao-genai-vs-classificacao.md`, `06-privacidade.md` (1 pág.), `07-observabilidade-langfuse.md` (1 pág.), `08-design.md` (1 pág.), `09-plano-desenvolvimento.md`, `10-resumo-processo.md` e `README.md`.
-  - Consultadas documentações oficiais (`ai.google.dev`, `langfuse.com`, `pypi.org`) em `29/11/2026`.
+- **Fase 0 a Fase 3:** concluídas (diagnóstico `00`, decisões `decisoes.md`, `fora-do-escopo.md`, docs `01` a `10` e `README.md` na branch `docs/revisao-v2`).
+- **Fase 4 (Setup + Task 1, commit `b498124`):**
+  - Criado `.venv` com versões fixadas em `backend/requirements.txt`.
+  - Criados `.gitignore` (cobrindo `.venv/`, `.env` e `backend/eval/fotos/*`), `.env.example`, `backend/data/catalogo.json` (`24` SKUs padronizados com `tipo_aro` e `ativo`), `backend/app/models.py` e pasta `backend/eval/` (`README.md`, `fotos/.gitkeep`, `fontes.csv`, `rotulos.csv`).
+- **Fase 4 (Task 2):**
+  - Implementado motor determinístico puro em `backend/app/rules.py` (`RN01` a `RN06`, matriz heurística, fórmula `50/30/20`, regra `< 3` itens).
+  - Criados e executados `9` testes automatizados em `backend/tests/test_rules.py` (`9 passed in 0.15s`).
 
 ## Em andamento
-- Nenhum item em execução no momento (aguardando instrução `"continuar"` para a Fase 4).
+- Checkpoint pós-Task 2: aguardando `"continuar"` para implementar Task 3 (FastAPI proxy) e Task 4 (Langfuse real).
 
 ## O que falta
-- **Entradas do autor (`docs/_entradas/`):**
-  - Preencher `docs/_entradas/documento-sugerido.md` (atualmente com `[PREENCHER PELO AUTOR]`).
-  - Opcional: colar prompts literais das seções `2.2` a `2.5` em `docs/_entradas/prompts-gemini.md`.
-- **Fase 4:** Código mínimo funcional (motor de regras + `pytest`, backend FastAPI + `catalogo.json`, Langfuse real, integração HTML, Modo Demo explícito, avaliação do doc 05 e `docs/avaliacao-resultados.md`, `README.md` com 3 passos, `docs/roteiro-apresentacao.md`, `docs/gap-prototipo.md`).
-- **Fase 5:** Verificação cruzada e `docs/11-melhorias-sugeridas.md`.
+- **Entradas do autor:** `docs/_entradas/documento-sugerido.md` e preenchimento das fotos em `backend/eval/fotos/` + `backend/eval/rotulos.csv` + `backend/eval/fontes.csv`.
+- **Fase 4 (restante):** Tasks 3 e 4 (backend FastAPI + Langfuse), Tasks 5 e 6 (integração HTML + Modo Demo), Task 7 (avaliação do doc 05), Task 8 (`README` 3 passos, `roteiro-apresentacao.md`, `gap-prototipo.md`).
+- **Fase 5:** verificação cruzada e `docs/11-melhorias-sugeridas.md`.
 
-## Bloqueios / Dependências Externas para Fase 4
-- `docs/_entradas/documento-sugerido.md` segue com `[PREENCHER PELO AUTOR]`.
-- Para rodar chamadas reais na Fase 4: chaves `GEMINI_API_KEY` e `LANGFUSE_*` no `.env` e `10` a `15` fotos rotuladas com consentimento (caso não disponíveis, será entregue o script e o template).
+## Bloqueios
+- Nenhum bloqueio técnico no momento.
