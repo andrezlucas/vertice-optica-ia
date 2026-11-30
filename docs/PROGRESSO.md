@@ -1,6 +1,6 @@
 # Progresso da Revisão v2 (Visagismo IA)
 
-Última atualização: Fase 4, Tasks 1 a 6 e 8 concluídas; Task 7 bloqueada por dados de avaliação incompletos.
+Última atualização: Fase 4, Tasks 1 a 6 e 8 concluídas; artefatos da Task 7 preparados, avaliação real pendente.
 
 ## Feito
 - **Fase 0 a Fase 3:** concluídas na branch `docs/revisao-v2`.
@@ -16,11 +16,12 @@
 - **Fase 4 (Task 6):** Modo Demo ativado explicitamente pelo usuário, rotulado nos resultados e atendido por endpoint determinístico sem imagem, Gemini, trace ou telemetria. Incluídos estados de erro e vazio e acessibilidade básica.
 - **Doc 10:** resumo do processo atualizado com os registros em `_entradas/` e o trabalho desta revisão.
 - **Fase 4 (Task 8):** README atualizado com passos de execução, criado [roteiro-apresentacao.md](roteiro-apresentacao.md) e documentadas as diferenças entre v1 e v2 em [gap-prototipo.md](gap-prototipo.md).
+- **Preparação da Task 7:** criado `backend/scripts/avaliar_dataset.py`, que usa o cliente Gemini existente e tolera `nao_aplicavel` no segundo avaliador. Criado o template [avaliacao-resultados.md](avaliacao-resultados.md). Os testes cobrem a lógica de rótulos e não abrem fotos nem fazem chamadas de rede.
 
 ## O que falta
-- **Task 7:** pendente até corrigir a divergência de extensão em `backend/eval/fontes.csv`, esclarecer `F011.jpeg` e preencher os rótulos independentes e o consenso. A avaliação não foi executada e não há métricas.
-- **Entradas do autor:** `docs/_entradas/documento-sugerido.md` e confirmação dos dados do conjunto de avaliação descritos em [PERGUNTAS-ABERTAS.md](PERGUNTAS-ABERTAS.md).
+- **Task 7:** executar manualmente o script com `GEMINI_API_KEY` configurada, revisar as predições e preencher os consensos antes de interpretar a acurácia. Nenhuma chamada real ou métrica foi produzida nesta etapa.
+- **Entradas do autor:** `docs/_entradas/documento-sugerido.md` e revisão dos rótulos descrita em [PERGUNTAS-ABERTAS.md](PERGUNTAS-ABERTAS.md).
 - **Fase 5:** verificação cruzada e `docs/11-melhorias-sugeridas.md`.
 
 ## Bloqueios
-- A Task 7 está bloqueada pelos dados incompletos do conjunto de avaliação. Detalhes em [PERGUNTAS-ABERTAS.md](PERGUNTAS-ABERTAS.md).
+- A execução empírica da Task 7 permanece pendente de chamada real autorizada ao Gemini e revisão dos rótulos de referência. Detalhes em [PERGUNTAS-ABERTAS.md](PERGUNTAS-ABERTAS.md).
