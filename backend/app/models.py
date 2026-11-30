@@ -100,6 +100,7 @@ class Armacao(BaseModel):
     ativo: bool = True
     cor_armacao: str = Field(..., min_length=1)
     cor_hex: str = Field(..., pattern=r"^#[0-9A-Fa-f]{6}$")
+    imagem: Optional[str] = None
 
 
 class QuizInput(BaseModel):

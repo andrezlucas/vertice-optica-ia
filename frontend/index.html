@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vértice Óptica | Consultoria Visagista &amp; Armações</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none'%3E%3Crect x='1' y='1' width='46' height='46' rx='14' fill='%2314532D' stroke='%23B45309' stroke-opacity='0.45' stroke-width='1.5'/%3E%3Cpath d='M9 8 24 20 39 8' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M4.5 21h11c4.2 0 7.5 3.1 7.5 7.2v.2a7.2 7.2 0 0 1-14.4 0L6 21M43.5 21h-11c-4.2 0-7.5 3.1-7.5 7.2v.2a7.2 7.2 0 0 0 14.4 0L42 21' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M22.5 23.5c1-.9 2-1.3 3-1.3s2 .4 3 1.3' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='20' r='3' fill='%23B45309'/%3E%3C/svg%3E">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografia editorial e de interface -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgMain: '#FAF8F5',
+            cardBg: '#FFFFFF',
+            cardBorder: '#E5E2DC',
+            primary: '#14532D',
+            accent: '#14532D',
+            textMain: '#292D29',
+            textMuted: '#756F67',
+            statusSuccess: '#16A34A',
+            statusError: '#DC2626'
+          },
+          fontFamily: {
+            heading: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="/frontend/styles.css">
+</head>
+<body class="bg-[#FAF8F5] text-[#292D29] font-sans antialiased min-h-screen flex flex-col selection:bg-[#14532D]/15 selection:text-[#14532D]">
+  
+
+  <!-- Controles da consultoria -->
+  <header class="app-header sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur border-b border-[#E5E2DC]">
+    <div class="header-inner max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-[#14532D] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-7 h-7" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M9 8 24 20 39 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M4.5 21h11c4.2 0 7.5 3.1 7.5 7.2v.2a7.2 7.2 0 0 1-14.4 0L6 21M43.5 21h-11c-4.2 0-7.5 3.1-7.5 7.2v.2a7.2 7.2 0 0 0 14.4 0L42 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M22.5 23.5c1-.9 2-1.3 3-1.3s2 .4 3 1.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+            <circle cx="24" cy="20" r="2.5" fill="#B45309"></circle>
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-1.5">
+            <span class="font-heading font-bold text-sm text-[#0F172A] truncate">Vértice Óptica</span>
+            <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-[#0D9488]/10 text-[#0D9488] border border-[#0D9488]/20">IA</span>
+          </div>
+          <p class="text-[11px] text-[#64748B] truncate">Consultoria Visagista &amp; Armações</p>
+        </div>
+      </div>
+
+      <!-- Botões Discretos para Demonstração Técnica -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="demoModeToggle" type="button" aria-pressed="false" onclick="toggleDemoMode()" class="tactile-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#F8F9FA] hover:bg-[#E2E8F0]/70 text-[#1E293B] border border-[#E2E8F0] disabled:opacity-40 disabled:cursor-not-allowed">
+          Modo Demo: desativado
+        </button>
+        <button id="btnOpenCatalog" type="button" onclick="openModal('modalCatalog')" class="hidden tactile-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#F8F9FA] hover:bg-[#E2E8F0]/70 text-[#1E293B] border border-[#E2E8F0] flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-[#64748B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span>Catálogo</span>
+        </button>
+      </div>
+    </div>
+
+  </header>
+
+  <main id="appLayout" class="app-layout flex-1">
+    <aside id="contextColumn" class="context-column" aria-label="Progresso e contexto da consultoria">
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M9 8 24 20 39 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M4.5 21h11c4.2 0 7.5 3.1 7.5 7.2v.2a7.2 7.2 0 0 1-14.4 0L6 21M43.5 21h-11c-4.2 0-7.5 3.1-7.5 7.2v.2a7.2 7.2 0 0 0 14.4 0L42 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M22.5 23.5c1-.9 2-1.3 3-1.3s2 .4 3 1.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+            <circle cx="24" cy="20" r="2.5" fill="#B45309"></circle>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-name">Vértice Óptica</span>
+          <span class="brand-caption">Consultoria Visagista &amp; Armações</span>
+        </span>
+      </div>
+
+      <section class="progress-panel" aria-label="Etapas da consultoria">
+        <div id="demoModeBanner" role="status" aria-live="polite" class="hidden mb-2 px-3 py-2 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold">
+          Resultado de exemplo (Modo Demo)
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-[#756F67] mb-1">
+          <span id="stepLabel" class="font-medium text-[#292D29]">Etapa 1 de 4: Privacidade e Início</span>
+          <span id="stepPercent" class="font-semibold text-[#14532D]">25%</span>
+        </div>
+        <div id="progressBarTrack" role="progressbar" aria-label="Progresso da consultoria" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" class="w-full h-1.5 bg-[#E5E2DC] rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-[#14532D] rounded-full transition-all duration-300" style="width: 25%"></div>
+        </div>
+      </section>
+
+      <section id="quickGuidePanel" class="context-panel" aria-label="Guia rápido">
+        <p class="context-eyebrow">Seu percurso</p>
+        <h1 class="context-heading">Uma escolha que combina com você.</h1>
+        <div class="context-guide-step is-active" data-context-step="1">
+          <span>01</span>
+          <div><strong>Privacidade primeiro</strong><p>Você controla o envio e o uso da sua imagem.</p></div>
+        </div>
+        <div class="context-guide-step" data-context-step="2">
+          <span>02</span>
+          <div><strong>Uma foto frontal</strong><p>Boa luz e enquadramento ajudam na análise.</p></div>
+        </div>
+        <div class="context-guide-step" data-context-step="3">
+          <span>03</span>
+          <div><strong>Preferências ópticas</strong><p>Conte o que precisa para encontrar a armação certa.</p></div>
+        </div>
+        <p class="context-note">Recomendação consultiva, sempre com a decisão final em suas mãos.</p>
+      </section>
+
+      <section id="diagnosticContextPanel" class="context-panel diagnostic-context hidden" aria-live="polite" aria-label="Resumo do diagnóstico">
+        <p class="context-eyebrow">Diagnóstico Visagista</p>
+        <h2 class="context-heading">Rosto <span id="asideDiagFormat">Aguardando análise</span></h2>
+        <p id="asideDiagSummary" class="context-summary">O resumo consultivo aparecerá aqui após a análise.</p>
+        <div id="asidePrivacySeal" class="privacy-seal">
+          <span aria-hidden="true">✓</span>
+          <span>Selo LGPD: imagem descartada após a análise.</span>
+        </div>
+      </section>
+    </aside>
+
+    <div id="interactionColumn" class="interaction-column">
+
+    <!-- Alerta Global Inline (Substitui alert()) -->
+    <div id="globalBanner" role="status" aria-live="polite" class="hidden mb-4 p-3.5 rounded-2xl border text-sm flex items-start gap-3">
+      <div id="globalBannerIcon" class="shrink-0 mt-0.5"></div>
+      <div class="flex-1">
+        <p id="globalBannerTitle" class="font-heading font-semibold text-sm"></p>
+        <p id="globalBannerText" class="text-xs mt-0.5 leading-relaxed"></p>
+      </div>
+      <button type="button" onclick="hideBanner()" class="text-xs opacity-70 hover:opacity-100 p-1">Fechar</button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ETAPA 1: BOAS-VINDAS E PRIVACIDADE LGPD                               -->
+    <!-- ===================================================================== -->
+    <section id="step-1" class="space-y-5">
+      <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-6 shadow-sm space-y-5">
+        <div class="space-y-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#0D9488]/10 text-[#0D9488]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+            </svg>
+            Consultoria Óptica por Visão Computacional
+          </span>
+          <h1 class="font-heading font-bold text-2xl text-[#0F172A] leading-tight">
+            Descubra a armação ideal para o formato do seu rosto
+          </h1>
+          <p class="text-sm text-[#64748B] leading-relaxed">
+            Nossa inteligência artificial analisa suas proporções faciais e cruza com o estoque real da <strong class="text-[#1E293B] font-semibold">Vértice Óptica</strong> em segundos.
+          </p>
+        </div>
+
+        <!-- Explicação Rápida em 3 Passos -->
+        <div class="space-y-3 pt-1">
+          <div class="flex items-start gap-3.5 p-3 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0]/80">
+            <div class="w-7 h-7 rounded-lg bg-[#0F172A] text-white font-heading font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</div>
+            <div>
+              <h2 class="font-heading font-semibold text-sm text-[#0F172A]">Envie uma foto frontal</h2>
+              <p class="text-xs text-[#64748B] mt-0.5">Use a câmera frontal (selfie) ou envie uma foto própria da galeria.</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3.5 p-3 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0]/80">
+            <div class="w-7 h-7 rounded-lg bg-[#0F172A] text-white font-heading font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</div>
+            <div>
+              <h2 class="font-heading font-semibold text-sm text-[#0F172A]">Responda o quiz óptico</h2>
+              <p class="text-xs text-[#64748B] mt-0.5">Informe seu estilo, uso (grau ou sol), faixa de grau, lente e material.</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3.5 p-3 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0]/80">
+            <div class="w-7 h-7 rounded-lg bg-[#0D9488] text-white font-heading font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</div>
+            <div>
+              <h2 class="font-heading font-semibold text-sm text-[#0F172A]">Receba até 3 sugestões reais do estoque</h2>
+              <p class="text-xs text-[#64748B] mt-0.5">Modelos compatíveis prontos para reservar ou experimentar na loja.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Único de Consentimento LGPD sem Conflito de Propagação -->
+        <label id="lgpdCard" for="lgpd-check" class="block p-4 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0] hover:border-[#0F172A]/40 cursor-pointer select-none transition">
+          <span class="flex items-start gap-3">
+            <input id="lgpd-check" type="checkbox" onchange="onLgpdCheckboxChange()" class="mt-1 w-4 h-4 rounded border-[#CBD5E1] text-[#0D9488] focus:ring-[#0D9488] cursor-pointer shrink-0">
+            <span class="text-xs text-[#1E293B] leading-relaxed">
+              <strong class="font-semibold text-[#0F172A]">Consentimento LGPD:</strong> Autorizo a análise das proporções geométricas do meu rosto para recomendação de armações nesta demonstração. Estou ciente de que a imagem não é armazenada por esta aplicação, mas é transmitida em memória para processamento por provedor externo de IA (Google Gemini), sujeito às respectivas políticas de processamento e transferência internacional de dados.
+            </span>
+          </span>
+        </label>
+
+        <button id="btn-start" type="button" disabled onclick="handleStartAnalysisClick()" class="tactile-btn w-full py-3.5 px-5 rounded-xl font-heading font-semibold text-sm text-white bg-[#0F172A]/40 opacity-60 cursor-not-allowed shadow-sm flex items-center justify-center gap-2">
+          <span>Começar Análise</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M5 12h14M13 5l7 7-7 7"></path>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ETAPA 2: CAPTURA GUIADA (SELFIE FRONTAL) OU UPLOAD PRÓPRIO            -->
+    <!-- ===================================================================== -->
+    <section id="step-2" class="hidden space-y-5">
+      <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="goToStep(1)" class="tactile-btn text-xs font-medium text-[#64748B] hover:text-[#0F172A] flex items-center gap-1 py-1">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 18l-6-6 6-6"></path>
+            </svg>
+            Voltar
+          </button>
+
+          <span id="activeCameraBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#0D9488]/10 text-[#0D9488] border border-[#0D9488]/20">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#0D9488]"></span>
+            <span id="activeCameraBadgeText">Selfie Frontal</span>
+          </span>
+        </div>
+
+        <div>
+          <h2 class="font-heading font-bold text-xl text-[#0F172A]">Capture ou envie sua selfie frontal</h2>
+          <p class="text-xs text-[#64748B] mt-1">Use a câmera frontal ou envie uma foto própria nítida da galeria.</p>
+        </div>
+
+        <!-- Checklist Visual de Qualidade -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="p-2.5 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0] text-center">
+            <div class="w-6 h-6 mx-auto mb-1 rounded-full bg-[#16A34A]/10 text-[#16A34A] flex items-center justify-center">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"></path>
+              </svg>
+            </div>
+            <span class="text-[11px] font-medium text-[#1E293B] block leading-tight">Boa iluminação</span>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0] text-center">
+            <div class="w-6 h-6 mx-auto mb-1 rounded-full bg-[#16A34A]/10 text-[#16A34A] flex items-center justify-center">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </div>
+            <span class="text-[11px] font-medium text-[#1E293B] block leading-tight">Sem óculos escuros</span>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0] text-center">
+            <div class="w-6 h-6 mx-auto mb-1 rounded-full bg-[#16A34A]/10 text-[#16A34A] flex items-center justify-center">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </div>
+            <span class="text-[11px] font-medium text-[#1E293B] block leading-tight">Rosto frontal</span>
+          </div>
+        </div>
+
+        <!-- Área Interativa de Câmera / Preview / Upload -->
+        <div class="relative w-full aspect-[4/3] rounded-2xl bg-[#0F172A] overflow-hidden border border-[#E2E8F0] flex items-center justify-center">
+          <!-- Placeholder Quando Câmera Ainda Não Foi Ativada -->
+          <div id="capturePlaceholder" class="text-center p-6 space-y-3 z-10">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-white/10 text-white flex items-center justify-center">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                <circle cx="12" cy="13" r="3"></circle>
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <p class="text-xs font-semibold text-white">Câmera Pronta para Ativação</p>
+              <p class="text-[11px] text-slate-300 max-w-xs mx-auto leading-relaxed">
+                Clique em "Ativar Câmera" abaixo para liberar o vídeo ou envie uma foto nítida da galeria.
+              </p>
+            </div>
+          </div>
+
+          <!-- Vídeo ao Vivo da Câmera Frontal -->
+          <video id="cameraVideo" aria-label="Pré-visualização da câmera frontal" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
+
+          <!-- HUD Superior Flutuante no Visor -->
+          <div id="cameraViewfinderHud" class="hidden absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
+            <span id="hudCameraModeLabel" class="px-2.5 py-1 rounded-full bg-[#0F172A]/80 text-[11px] font-semibold text-white border border-white/15">
+              Câmera Frontal
+            </span>
+          </div>
+
+          <!-- Máscara Oval Tracejada Sobreposta -->
+          <div id="ovalGuideOverlay" class="hidden absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-10">
+            <div class="w-44 h-60 rounded-[50%] border-2 border-dashed border-[#0D9488] shadow-[0_0_0_9999px_rgba(15,23,42,0.42)] flex items-end justify-center pb-3">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#0F172A]/80 text-[10px] font-medium text-white">Alinhe seu rosto aqui</span>
+            </div>
+          </div>
+
+          <!-- Aviso Discreto Dentro do Visor -->
+          <div id="cameraNoticeToast" role="status" aria-live="polite" class="hidden absolute bottom-3 left-3 right-3 z-20 px-3 py-2 rounded-xl bg-[#0F172A]/90 text-white text-[11px] text-center border border-white/15 shadow-lg"></div>
+
+          <!-- Preview da Foto Capturada ou Enviada -->
+          <img id="photoPreview" alt="Pré-visualização do rosto" class="hidden w-full h-full object-cover">
+
+          <!-- Canvas Oculto para Captura do Frame -->
+          <canvas id="captureCanvas" class="hidden"></canvas>
+        </div>
+
+        <!-- Controles Iniciais: Ativar Câmera + Enviar Foto da Galeria -->
+        <div id="captureControlsInitial" class="space-y-2.5">
+          <button type="button" onclick="startCamera()" class="tactile-btn w-full py-3.5 px-4 rounded-xl font-heading font-semibold text-xs text-white bg-[#0F172A] hover:bg-[#1E293B] flex items-center justify-center gap-2 shadow-sm">
+            <svg class="w-4 h-4 text-[#0D9488]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <span>Ativar Câmera</span>
+          </button>
+
+          <label for="fileInput" class="tactile-btn w-full py-3 px-4 rounded-xl font-heading font-semibold text-xs text-[#0F172A] bg-[#F8F9FA] hover:bg-[#E2E8F0]/70 border border-[#E2E8F0] flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4 text-[#0D9488]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>Enviar Foto da Galeria</span>
+          </label>
+          <input id="fileInput" type="file" accept="image/*" onchange="handleFileUpload(event)" class="hidden">
+        </div>
+
+        <!-- Controles Quando Câmera Está Ativa (Capturar Foto + Fechar/Galeria) -->
+        <div id="captureControlsCamera" class="hidden space-y-2.5">
+          <button type="button" onclick="takeSnapshot()" class="tactile-btn w-full py-3.5 px-4 rounded-xl font-heading font-semibold text-xs text-white bg-[#0D9488] hover:bg-[#0F766E] flex items-center justify-center gap-2 shadow-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+            <span>Capturar Foto</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="stopCameraAndShowInitial()" class="tactile-btn py-2.5 px-3 rounded-xl font-medium text-xs text-[#64748B] hover:text-[#0F172A] bg-[#F8F9FA] border border-[#E2E8F0]">
+              Fechar Câmera
+            </button>
+            <label for="fileInput" class="tactile-btn py-2.5 px-3 rounded-xl font-medium text-xs text-[#0F172A] hover:bg-[#E2E8F0]/70 bg-[#F8F9FA] border border-[#E2E8F0] text-center cursor-pointer">
+              Usar Galeria
+            </label>
+          </div>
+        </div>
+
+        <!-- Controles Quando Foto Já Foi Capturada/Enviada + Foto Lateral Opcional -->
+        <div id="captureControlsPreview" class="hidden space-y-3">
+          <div class="p-3 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0] flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-[#0F172A] truncate">Foto lateral (opcional)</p>
+              <p id="sidePhotoStatusText" class="text-[11px] text-[#64748B] truncate">Recomendado para avaliar espessura em grau alto.</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label for="sideFileInput" id="btnAddSidePhoto" class="tactile-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-white hover:bg-[#E2E8F0]/60 text-[#0F172A] border border-[#E2E8F0] cursor-pointer">
+                + Anexar
+              </label>
+              <button id="btnRemoveSidePhoto" type="button" onclick="removeSidePhoto()" class="hidden tactile-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#DC2626]/10 text-[#DC2626] hover:bg-[#DC2626]/20">
+                Remover
+              </button>
+              <input id="sideFileInput" type="file" accept="image/*" onchange="handleSidePhotoUpload(event)" class="hidden">
+            </div>
+          </div>
+
+          <button type="button" onclick="goToStep(3)" class="tactile-btn w-full py-3.5 px-5 rounded-xl font-heading font-semibold text-sm text-white bg-[#0F172A] hover:bg-[#1E293B] shadow-sm flex items-center justify-center gap-2">
+            <span>Continuar para Perguntas</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M5 12h14M13 5l7 7-7 7"></path>
+            </svg>
+          </button>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="retakeWithCamera()" class="tactile-btn py-2.5 px-3 rounded-xl font-medium text-xs text-[#0F172A] hover:bg-[#E2E8F0]/70 bg-[#F8F9FA] border border-[#E2E8F0]">
+              Refazer na Câmera
+            </button>
+            <label for="fileInput" class="tactile-btn py-2.5 px-3 rounded-xl font-medium text-xs text-[#64748B] hover:text-[#0F172A] bg-[#F8F9FA] border border-[#E2E8F0] text-center cursor-pointer">
+              Trocar da Galeria
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ETAPA 3: QUIZ ÓPTICO COM PERGUNTAS SEPARADAS                         -->
+    <!-- ===================================================================== -->
+    <section id="step-3" class="hidden space-y-5">
+      <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-5 shadow-sm space-y-5">
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="goToStep(appState.demoMode ? 1 : 2)" class="tactile-btn text-xs font-medium text-[#64748B] hover:text-[#0F172A] flex items-center gap-1 py-1">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 18l-6-6 6-6"></path>
+            </svg>
+            Voltar
+          </button>
+          <span class="text-xs font-semibold text-[#0D9488]">Preferências e Lente</span>
+        </div>
+
+        <div>
+          <h2 class="font-heading font-bold text-xl text-[#0F172A]">Personalize sua recomendação</h2>
+          <p class="text-xs text-[#64748B] mt-1">Esses dados garantem compatibilidade técnica e estética com seu dia a dia.</p>
+        </div>
+
+        <!-- Pergunta 1 -->
+        <div class="space-y-2.5">
+          <label class="block font-heading font-semibold text-sm text-[#0F172A]">
+1. Qual seu estilo principal?
+          </label>
+          <div role="group" aria-label="Estilo principal" class="grid grid-cols-2 gap-2" data-quiz-group="estilo">
+            <button type="button" onclick="selectChip('estilo', 'classico', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
+              <span class="block font-semibold">Clássico</span>
+              <span class="text-[11px] text-[#64748B]">Atemporal e elegante</span>
+            </button>
+            <button type="button" onclick="selectChip('estilo', 'moderno', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
+              <span class="block font-semibold">Moderno</span>
+              <span class="text-[11px] text-[#64748B]">Traços contemporâneos</span>
+            </button>
+            <button type="button" onclick="selectChip('estilo', 'discreto', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
+              <span class="block font-semibold">Discreto</span>
+              <span class="text-[11px] text-[#64748B]">Leve e minimalista</span>
+            </button>
+            <button type="button" onclick="selectChip('estilo', 'ousado', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
+              <span class="block font-semibold">Ousado</span>
+              <span class="text-[11px] text-[#64748B]">Marcante e expressivo</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pergunta 2 -->
+        <div class="space-y-2.5">
+          <label class="block font-heading font-semibold text-sm text-[#0F172A]">
+2. Qual será o uso?
+          </label>
+          <div role="group" aria-label="Uso dos óculos" class="grid grid-cols-2 gap-2" data-quiz-group="uso">
+            <button type="button" onclick="selectChip('uso', 'grau', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
+              <span class="block font-semibold">Grau</span>
+            </button>
+            <button type="button" onclick="selectChip('uso', 'solar', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
+              <span class="block font-semibold">Solar sem grau</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pergunta 3 -->
+        <div id="gradeRangeQuestion" class="hidden space-y-2.5">
+          <label class="block font-heading font-semibold text-sm text-[#0F172A]">
+3. Qual é a faixa do grau?
+          </label>
+          <div role="group" aria-label="Faixa do grau" class="grid grid-cols-2 gap-2" data-quiz-group="faixa_grau">
+            <button type="button" onclick="selectChip('faixa_grau', 'leve_medio', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
+              <span class="block font-semibold">Leve ou médio</span>
+            </button>
+            <button type="button" onclick="selectChip('faixa_grau', 'alto', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
+              <span class="block font-semibold">Alto</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pergunta 4 -->
+        <div id="lensTypeQuestion" class="hidden space-y-2.5">
+          <label class="block font-heading font-semibold text-sm text-[#0F172A]">
+4. Qual tipo de lente você precisa?
+          </label>
+          <div role="group" aria-label="Tipo de lente" class="grid grid-cols-2 gap-2" data-quiz-group="tipo_lente">
+            <button type="button" onclick="selectChip('tipo_lente', 'visao_simples', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
+              <span class="block font-semibold">Visão simples</span>
+            </button>
+            <button type="button" onclick="selectChip('tipo_lente', 'multifocal', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-left text-xs font-medium text-[#1E293B] hover:border-[#0F172A]/40">
+              <span class="block font-semibold">Multifocal</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pergunta 5 -->
+        <div class="space-y-2.5">
+          <label class="block font-heading font-semibold text-sm text-[#0F172A]">
+5. Qual material você prefere?
+          </label>
+          <div role="group" aria-label="Material preferido" class="grid grid-cols-3 gap-2" data-quiz-group="material_preferido">
+            <button type="button" onclick="selectChip('material_preferido', 'indiferente', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-center text-xs font-semibold text-[#1E293B] hover:border-[#0F172A]/40">
+              Tanto faz
+            </button>
+            <button type="button" onclick="selectChip('material_preferido', 'acetato', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-center text-xs font-semibold text-[#1E293B] hover:border-[#0F172A]/40">
+              Acetato
+            </button>
+            <button type="button" onclick="selectChip('material_preferido', 'metal', this)" class="tactile-btn quiz-chip p-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] text-center text-xs font-semibold text-[#1E293B] hover:border-[#0F172A]/40">
+              Metal
+            </button>
+          </div>
+        </div>
+
+        <button id="btnRunAnalysis" type="button" disabled onclick="runAnalysis()" class="tactile-btn w-full py-3.5 px-5 rounded-xl font-heading font-semibold text-sm text-white bg-[#0D9488] hover:bg-[#0F766E] disabled:opacity-40 disabled:cursor-not-allowed shadow-sm flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"></path>
+          </svg>
+          <span>Analisar Rosto e Sugerir Armações</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ETAPA 4: PROCESSAMENTO, DIAGNÓSTICO FACIAL E TOP 3 RECOMENDAÇÕES      -->
+    <!-- ===================================================================== -->
+    <section id="step-4" class="hidden space-y-5">
+      <!-- Estado de Carregamento -->
+      <div id="loadingState" role="status" aria-live="polite" aria-busy="true" class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-8 shadow-sm text-center space-y-4">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-[#0D9488]/10 text-[#0D9488] flex items-center justify-center animate-pulse">
+          <svg class="w-6 h-6 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+          </svg>
+        </div>
+        <div class="space-y-1">
+          <h3 id="loadingTitle" class="font-heading font-bold text-base text-[#0F172A]">Analisando proporções faciais...</h3>
+          <p id="loadingDescription" class="text-xs text-[#64748B] max-w-xs mx-auto leading-relaxed">
+            Extraindo formato do rosto, ponte nasal e cruzando com as 24 armações do estoque da Vértice Óptica.
+          </p>
+        </div>
+      </div>
+
+      <!-- Estado de Imagem Inválida -->
+      <div id="invalidFaceState" role="alert" aria-live="assertive" class="hidden bg-[#FFFFFF] border border-[#DC2626]/30 rounded-2xl p-6 shadow-sm text-center space-y-4">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-[#DC2626]/10 text-[#DC2626] flex items-center justify-center">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" y1="9" x2="9" y2="15"></line>
+            <line x1="9" y1="9" x2="15" y2="15"></line>
+          </svg>
+        </div>
+        <div class="space-y-1.5">
+          <h3 class="font-heading font-bold text-base text-[#0F172A]">Não foi possível validar o rosto</h3>
+          <p id="invalidFaceReason" class="text-xs text-[#64748B] leading-relaxed"></p>
+        </div>
+        <button type="button" onclick="retryWithNewPhoto()" class="tactile-btn w-full py-3 px-4 rounded-xl font-heading font-semibold text-xs text-white bg-[#0F172A] hover:bg-[#1E293B]">
+          Enviar Nova Foto Frontal
+        </button>
+      </div>
+
+      <div id="errorState" role="alert" aria-live="assertive" class="hidden bg-[#FFFFFF] border border-[#DC2626]/30 rounded-2xl p-6 shadow-sm text-center space-y-4">
+        <h3 class="font-heading font-bold text-base text-[#0F172A]">Não foi possível concluir</h3>
+        <p id="errorMessage" class="text-xs text-[#64748B] leading-relaxed"></p>
+        <button id="errorRetryButton" type="button" onclick="retryAfterError()" class="tactile-btn w-full py-3 px-4 rounded-xl font-heading font-semibold text-xs text-white bg-[#0F172A] hover:bg-[#1E293B]">
+          Tentar novamente
+        </button>
+      </div>
+
+      <!-- Container de Resultados -->
+      <div id="resultsContainer" class="hidden space-y-4">
+        <div id="demoResultLabel" class="hidden px-3 py-2 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold" role="status">
+          Resultado de exemplo (Modo Demo)
+        </div>
+        <!-- Card de Diagnóstico Facial -->
+        <div class="result-diagnostic-card bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-[#0D9488] block">Diagnóstico Visagista</span>
+              <h2 class="font-heading font-bold text-xl text-[#0F172A] mt-0.5">
+                Rosto <span id="diagFormato" class="text-[#0D9488]">Oval</span>
+              </h2>
+            </div>
+            <span id="resultLatencyBadge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-[#F8F9FA] text-[#64748B] border border-[#E2E8F0]">1.4s</span>
+          </div>
+
+          <p id="diagResumo" class="text-xs text-[#1E293B] leading-relaxed bg-[#F8F9FA] p-3 rounded-xl border border-[#E2E8F0]/80"></p>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="p-2.5 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0]">
+              <span class="text-[10px] text-[#64748B] block">Largura</span>
+              <span id="diagLargura" class="font-heading font-semibold text-xs text-[#0F172A]">Média</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#F8F9FA] border border-[#E2E8F0]">
+              <span class="text-[10px] text-[#64748B] block">Ponte Nasal</span>
+              <span id="diagPonte" class="font-heading font-semibold text-xs text-[#0F172A]">Média</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 text-[11px] text-[#16A34A] font-medium pt-0.5">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span id="privacyResultText">Privacidade LGPD: sua imagem já foi descartada da memória.</span>
+          </div>
+        </div>
+
+        <!-- Lista Top 3 Armações Recomendadas -->
+        <div id="recommendationsSection" class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="font-heading font-bold text-sm text-[#0F172A]">Top 3 Armações Compatíveis no Estoque</h3>
+            <span class="text-[11px] text-[#64748B]">Ordenado por afinidade</span>
+          </div>
+          <div id="recommendationsList" class="space-y-3.5"></div>
+        </div>
+
+        <div id="emptyState" role="status" aria-live="polite" class="hidden bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-6 text-center space-y-3">
+          <h3 class="font-heading font-bold text-base text-[#0F172A]">Nenhuma armação disponível</h3>
+          <p class="text-xs text-[#64748B] leading-relaxed">O estoque atual não tem opções que atendam a todas as restrições selecionadas.</p>
+          <button type="button" onclick="goToStep(3)" class="tactile-btn w-full py-3 px-4 rounded-xl font-heading font-semibold text-xs text-[#0F172A] bg-[#F8F9FA] border border-[#E2E8F0]">
+            Ajustar preferências
+          </button>
+        </div>
+
+        <!-- Bloco de Avaliação do Cliente (Score Langfuse) -->
+        <div id="feedbackCard" class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
+          <div>
+            <p class="font-heading font-semibold text-xs text-[#0F172A]">Gostou das sugestões?</p>
+            <p id="feedbackStatusText" class="text-[11px] text-[#64748B] mt-0.5">Seu voto ajuda a avaliar as sugestões.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btnVoteUp" type="button" onclick="submitFeedback(1)" class="tactile-btn px-3 py-2 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] hover:border-[#16A34A] text-xs font-semibold text-[#1E293B]">
+              Gostei
+            </button>
+            <button id="btnVoteDown" type="button" onclick="submitFeedback(0)" class="tactile-btn px-3 py-2 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] hover:border-[#DC2626] text-xs font-semibold text-[#1E293B]">
+              Não curti
+            </button>
+          </div>
+        </div>
+
+        <button type="button" onclick="restartAll()" class="tactile-btn w-full py-3 px-4 rounded-xl font-heading font-semibold text-xs text-[#0F172A] bg-[#FFFFFF] hover:bg-[#E2E8F0]/60 border border-[#E2E8F0]">
+          Fazer Nova Consultoria
+        </button>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: CATÁLOGO DO BACKEND                                      -->
+  <!-- ===================================================================== -->
+  <div id="modalCatalog" onclick="handleBackdropClick(event, 'modalCatalog')" class="modal-backdrop hidden fixed inset-0 z-50 bg-[#0F172A]/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel bg-[#FFFFFF] w-full max-w-2xl max-h-[88vh] rounded-t-3xl sm:rounded-2xl border border-[#E2E8F0] shadow-xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-heading font-bold text-base text-[#0F172A]">Catálogo da loja</h3>
+          <p class="text-xs text-[#64748B]">Modelos reais com tags técnicas para filtragem determinística</p>
+        </div>
+        <button type="button" onclick="closeModal('modalCatalog')" class="tactile-btn px-3 py-1.5 rounded-xl bg-[#F8F9FA] hover:bg-[#E2E8F0] text-[#1E293B] text-xs font-semibold border border-[#E2E8F0]">
+          Fechar
+        </button>
+      </div>
+
+      <!-- Barra de Filtros Rápidos do Catálogo -->
+      <div id="catalogFilterBar" class="px-5 py-2.5 bg-[#FFFFFF] border-b border-[#E2E8F0] flex items-center gap-1.5 overflow-x-auto">
+        <button type="button" onclick="setCatalogFilter('todos')" data-cat-filter="todos" class="tactile-btn cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0F172A] text-white shrink-0">
+          Todos
+        </button>
+        <button type="button" onclick="setCatalogFilter('grau')" data-cat-filter="grau" class="tactile-btn cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F8F9FA] text-[#1E293B] border border-[#E2E8F0] shrink-0">
+          Grau
+        </button>
+        <button type="button" onclick="setCatalogFilter('solar')" data-cat-filter="solar" class="tactile-btn cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F8F9FA] text-[#1E293B] border border-[#E2E8F0] shrink-0">
+          Solar
+        </button>
+        <button type="button" onclick="setCatalogFilter('acetato')" data-cat-filter="acetato" class="tactile-btn cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F8F9FA] text-[#1E293B] border border-[#E2E8F0] shrink-0">
+          Acetato
+        </button>
+        <button type="button" onclick="setCatalogFilter('metal')" data-cat-filter="metal" class="tactile-btn cat-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F8F9FA] text-[#1E293B] border border-[#E2E8F0] shrink-0">
+          Metal / Titânio
+        </button>
+      </div>
+
+      <div id="catalogModalBody" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#F8F9FA]"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: PRÉ-VISUALIZAÇÃO DE RESERVA NO WHATSAPP                      -->
+  <!-- ===================================================================== -->
+  <div id="modalWhatsapp" onclick="handleBackdropClick(event, 'modalWhatsapp')" class="modal-backdrop hidden fixed inset-0 z-50 bg-[#0F172A]/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="modal-panel bg-[#FFFFFF] w-full max-w-md rounded-t-3xl sm:rounded-2xl border border-[#E2E8F0] shadow-xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
+        <div>
+          <h3 class="font-heading font-bold text-base text-[#0F172A]">Reservar no WhatsApp da Loja</h3>
+          <p class="text-xs text-[#64748B]">Mensagem pronta para enviar ao consultor da Vértice Óptica</p>
+        </div>
+        <button type="button" onclick="closeModal('modalWhatsapp')" class="tactile-btn px-3 py-1.5 rounded-xl bg-[#F8F9FA] hover:bg-[#E2E8F0] text-[#1E293B] text-xs font-semibold border border-[#E2E8F0]">
+          Fechar
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="p-3.5 rounded-2xl bg-[#F8F9FA] border border-[#E2E8F0]">
+          <label for="whatsappMessageBox" class="block text-[11px] font-semibold text-[#64748B] mb-1.5">Texto da Mensagem:</label>
+          <textarea id="whatsappMessageBox" rows="5" readonly class="w-full bg-white border border-[#E2E8F0] rounded-xl p-3 text-xs text-[#1E293B] leading-relaxed focus:outline-none"></textarea>
+        </div>
+
+        <div id="copySuccessHint" class="hidden text-xs text-[#16A34A] font-medium text-center">
+          Mensagem copiada para a área de transferência!
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="copyWhatsappMessage()" class="tactile-btn py-3 px-4 rounded-xl font-heading font-semibold text-xs text-[#0F172A] bg-[#F8F9FA] hover:bg-[#E2E8F0] border border-[#E2E8F0]">
+            Copiar Mensagem
+          </button>
+          <a id="whatsappDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="tactile-btn py-3 px-4 rounded-xl font-heading font-semibold text-xs text-white bg-[#16A34A] hover:bg-[#15803D] text-center flex items-center justify-center gap-1.5 shadow-sm">
+            <span>Abrir WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/frontend/app.js" defer></script>
+
+</body>
+</html>

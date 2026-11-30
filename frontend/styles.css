@@ -1,0 +1,497 @@
+/* ==========================================================================
+   1. Tokens & Base Tipográfica
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --page: #FAF8F5;
+  --surface: #FFFFFF;
+  --surface-soft: #F5F2ED;
+  --surface-seal: #F3F8F3;
+  --border: #E5E2DC;
+  --border-accent: #C8DACB;
+  --border-seal: #D5E4D7;
+  --ink: #292D29;
+  --muted: #756F67;
+  --step-index: #A7A096;
+  --forest: #14532D;
+  --forest-soft: #EAF1EB;
+  --bronze: #B45309;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", Arial, sans-serif;
+  --font-ui: "Plus Jakarta Sans", "Inter", sans-serif;
+  --radius-card: 1.25rem;
+  --shadow-card: 0 16px 42px rgba(48, 41, 31, 0.06);
+  --shadow-card-sm: 0 8px 24px rgba(48, 41, 31, 0.05);
+  --ease-tactile: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--page) !important;
+  color: var(--ink) !important;
+  font-family: var(--font-sans);
+}
+
+:is(h1, h2, h3, .brand-name, .context-heading) {
+  font-family: var(--font-serif) !important;
+  letter-spacing: -0.025em;
+}
+
+.font-heading:not(:is(h1, h2, h3)) {
+  font-family: var(--font-ui) !important;
+}
+
+/* ==========================================================================
+   2. Microinterações & Acessibilidade
+   ========================================================================== */
+.tactile-btn {
+  transition:
+    transform 160ms var(--ease-tactile),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    opacity 180ms ease;
+}
+
+.tactile-btn:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.modal-backdrop {
+  transition: opacity 200ms var(--ease-tactile);
+}
+
+.modal-panel {
+  border-color: var(--border) !important;
+  transform: scale(0.96);
+  opacity: 0;
+  transition:
+    transform 200ms var(--ease-tactile),
+    opacity 200ms var(--ease-tactile);
+}
+
+.modal-backdrop.is-open .modal-panel {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.context-guide-step {
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.tactile-btn, .modal-backdrop, .modal-panel, .context-guide-step) {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   3. Cabeçalho & Layout Principal (Split View)
+   ========================================================================== */
+.app-header {
+  background: rgba(250, 248, 245, 0.94) !important;
+  border-color: var(--border) !important;
+}
+
+.header-inner {
+  justify-content: flex-end;
+  width: min(100%, 1180px);
+  max-width: none !important;
+  padding: 0.8rem 1.5rem;
+}
+
+.app-header .header-inner > div:first-child {
+  display: none;
+}
+
+.app-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.76fr) minmax(0, 1.24fr);
+  align-items: start;
+  gap: clamp(2rem, 5vw, 4.5rem);
+  width: min(100%, 1180px);
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4rem) 1.5rem;
+}
+
+.interaction-column {
+  width: 100%;
+  min-width: 0;
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   4. Coluna Contextual, Identidade & Guia de Etapas
+   ========================================================================== */
+.context-column {
+  position: sticky;
+  top: 5.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.25rem 0.1rem 0.6rem;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid rgba(180, 83, 9, 0.35);
+  border-radius: 1rem;
+  color: var(--surface);
+  background: var(--forest);
+  box-shadow: 0 8px 18px rgba(20, 83, 45, 0.18);
+}
+
+.brand-mark svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+:is(.brand-name, .brand-caption) {
+  display: block;
+}
+
+.brand-name {
+  color: var(--forest);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.brand-caption {
+  margin-top: 0.3rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+:is(.progress-panel, .context-panel) {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.progress-panel [role="progressbar"] {
+  height: 0.35rem;
+}
+
+.context-eyebrow {
+  margin: 0 0 0.55rem;
+  color: var(--bronze);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.context-heading {
+  margin: 0 0 1.4rem;
+  color: var(--forest);
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  line-height: 1.12;
+}
+
+.diagnostic-context .context-heading span {
+  color: var(--bronze);
+}
+
+.context-guide-step {
+  display: flex;
+  gap: 0.85rem;
+  padding: 0.85rem 0.7rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.context-guide-step > span {
+  color: var(--step-index);
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+}
+
+.context-guide-step strong {
+  display: block;
+  color: var(--ink);
+  font-size: 0.82rem;
+}
+
+.context-guide-step p {
+  margin: 0.25rem 0 0;
+  font-size: 0.74rem;
+  line-height: 1.55;
+}
+
+.context-guide-step.is-active {
+  border-radius: 0.75rem;
+  background: var(--forest-soft);
+}
+
+.context-guide-step.is-active :is(> span, strong) {
+  color: var(--forest);
+}
+
+:is(.context-note, .context-summary) {
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.65;
+}
+
+.privacy-seal {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin-top: 1.25rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border-seal);
+  border-radius: 0.8rem;
+  color: var(--forest);
+  background: var(--surface-seal);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.privacy-seal > span:first-child {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  color: var(--surface);
+  background: var(--forest);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   5. Mapeamento de Tokens Utilitários & Cards de Etapa
+   ========================================================================== */
+[class~="bg-[#F8F9FA]"] {
+  background-color: var(--surface-soft) !important;
+}
+
+:is([class~="border-[#E2E8F0]"], [class~="border-[#E2E8F0]/80"]) {
+  border-color: var(--border) !important;
+}
+
+:is([class~="text-[#0F172A]"], [class~="text-[#1E293B]"]) {
+  color: var(--ink) !important;
+}
+
+[class~="text-[#64748B]"] {
+  color: var(--muted) !important;
+}
+
+:is([class~="bg-[#0F172A]"], [class~="bg-[#0D9488]"]) {
+  background-color: var(--forest) !important;
+}
+
+[class~="text-[#0D9488]"] {
+  color: var(--forest) !important;
+}
+
+:is([class~="bg-[#0D9488]/10"], [class~="bg-[#0D9488]/5"]) {
+  background-color: var(--forest-soft) !important;
+}
+
+[class~="border-[#0D9488]"] {
+  border-color: var(--forest) !important;
+}
+
+:is([class~="border-[#0D9488]/20"], [class~="border-[#0D9488]/30"]) {
+  border-color: var(--border-accent) !important;
+}
+
+[class~="ring-[#0D9488]"] {
+  --tw-ring-color: var(--forest) !important;
+}
+
+:is(
+  #step-1 > div,
+  #step-2 > div,
+  #step-3 > div,
+  #loadingState,
+  #invalidFaceState,
+  #errorState,
+  #emptyState,
+  #feedbackCard
+) {
+  border-color: var(--border) !important;
+  border-radius: 1.3rem !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+#step-1 h1 {
+  color: var(--forest) !important;
+  font-size: clamp(2rem, 4vw, 2.65rem);
+  line-height: 1.1;
+}
+
+/* ==========================================================================
+   6. Recomendações, Mídia de Produto & Catálogo
+   ========================================================================== */
+#recommendationsList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.product-card {
+  align-content: start;
+  border-color: var(--border) !important;
+  border-radius: 1.2rem !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+.product-media {
+  position: relative;
+  display: block !important;
+  width: 100% !important;
+  aspect-ratio: 3 / 2 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: var(--surface-soft) !important;
+}
+
+.product-media img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+
+:is(.product-media img[hidden], .product-svg-fallback[hidden]) {
+  display: none !important;
+}
+
+.photo-caption {
+  position: absolute;
+  right: 0.55rem;
+  bottom: 0.55rem;
+  padding: 0.25rem 0.45rem;
+  border: 1px solid rgba(229, 226, 220, 0.9);
+  border-radius: 999px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 0.6rem;
+  line-height: 1;
+}
+
+.product-svg-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.product-svg-fallback svg {
+  width: min(90%, 18rem);
+  height: auto;
+}
+
+#catalogModalBody {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(--page) !important;
+}
+
+#catalogModalBody > article {
+  border-color: var(--border) !important;
+  border-radius: 1rem !important;
+  box-shadow: var(--shadow-card-sm);
+}
+
+#catalogModalBody .product-media {
+  margin: 0.45rem 0;
+}
+
+/* ==========================================================================
+   7. Breakpoints Responsivos
+   ========================================================================== */
+@media (min-width: 900px) {
+  #modalCatalog .modal-panel {
+    width: min(94vw, 980px);
+    max-width: 980px;
+  }
+
+  .result-diagnostic-card {
+    display: none;
+  }
+
+  #catalogModalBody {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 899px) {
+  .app-header {
+    position: static !important;
+  }
+
+  .app-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.25rem 1rem 2rem;
+  }
+
+  .context-column {
+    position: static;
+    gap: 0.85rem;
+  }
+
+  .brand-lockup {
+    padding-bottom: 0;
+  }
+
+  .context-panel {
+    padding: 1rem;
+  }
+
+  .context-heading {
+    margin-bottom: 0.8rem;
+    font-size: 1.65rem;
+  }
+
+  .context-guide-step {
+    padding: 0.55rem;
+  }
+
+  #recommendationsList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .header-inner {
+    padding: 0.7rem 0.9rem;
+  }
+
+  .app-layout {
+    padding-inline: 0.8rem;
+  }
+
+  #catalogModalBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

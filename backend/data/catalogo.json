@@ -14,7 +14,8 @@
     "estoque": 6,
     "ativo": true,
     "cor_armacao": "Tartaruga Clássico",
-    "cor_hex": "#5C3A21"
+    "cor_hex": "#5C3A21",
+    "imagem": "/assets/oculos/op-101.jpg"
   },
   {
     "sku": "OP-102",
@@ -31,7 +32,8 @@
     "estoque": 4,
     "ativo": true,
     "cor_armacao": "Prata Titânio",
-    "cor_hex": "#64748B"
+    "cor_hex": "#64748B",
+    "imagem": "/assets/oculos/op-102.jpg"
   },
   {
     "sku": "OP-103",
@@ -48,7 +50,8 @@
     "estoque": 8,
     "ativo": true,
     "cor_armacao": "Vinho Bordô",
-    "cor_hex": "#7F1D1D"
+    "cor_hex": "#7F1D1D",
+    "imagem": "/assets/oculos/op-103.jpg"
   },
   {
     "sku": "OP-104",
@@ -65,7 +68,8 @@
     "estoque": 3,
     "ativo": true,
     "cor_armacao": "Dourado Escovado",
-    "cor_hex": "#B45309"
+    "cor_hex": "#B45309",
+    "imagem": "/assets/oculos/op-104.jpg"
   },
   {
     "sku": "OP-105",
@@ -82,7 +86,8 @@
     "estoque": 11,
     "ativo": true,
     "cor_armacao": "Preto Fosco",
-    "cor_hex": "#1E293B"
+    "cor_hex": "#1E293B",
+    "imagem": "/assets/oculos/op-105.jpg"
   },
   {
     "sku": "OP-106",
@@ -99,7 +104,8 @@
     "estoque": 2,
     "ativo": true,
     "cor_armacao": "Grafite Escovado",
-    "cor_hex": "#334155"
+    "cor_hex": "#334155",
+    "imagem": "/assets/oculos/op-106.jpg"
   },
   {
     "sku": "OP-107",
@@ -116,7 +122,8 @@
     "estoque": 7,
     "ativo": true,
     "cor_armacao": "Mel Translúcido",
-    "cor_hex": "#B45309"
+    "cor_hex": "#B45309",
+    "imagem": "/assets/oculos/op-107.jpg"
   },
   {
     "sku": "OP-108",
@@ -133,7 +140,8 @@
     "estoque": 5,
     "ativo": true,
     "cor_armacao": "Azul Marinho Metálico",
-    "cor_hex": "#1E3A8A"
+    "cor_hex": "#1E3A8A",
+    "imagem": "/assets/oculos/op-108.jpg"
   },
   {
     "sku": "OP-109",
@@ -150,7 +158,8 @@
     "estoque": 9,
     "ativo": true,
     "cor_armacao": "Dourado Clássico",
-    "cor_hex": "#CA8A04"
+    "cor_hex": "#CA8A04",
+    "imagem": "/assets/oculos/op-109.jpg"
   },
   {
     "sku": "OP-110",
@@ -167,7 +176,8 @@
     "estoque": 4,
     "ativo": true,
     "cor_armacao": "Preto Brilhante",
-    "cor_hex": "#0F172A"
+    "cor_hex": "#0F172A",
+    "imagem": "/assets/oculos/op-110.jpg"
   },
   {
     "sku": "OP-111",
@@ -184,7 +194,8 @@
     "estoque": 5,
     "ativo": true,
     "cor_armacao": "Âmbar Tartaruga",
-    "cor_hex": "#78350F"
+    "cor_hex": "#78350F",
+    "imagem": "/assets/oculos/op-111.jpg"
   },
   {
     "sku": "OP-112",
@@ -201,7 +212,8 @@
     "estoque": 3,
     "ativo": true,
     "cor_armacao": "Rosé Dourado",
-    "cor_hex": "#BE185D"
+    "cor_hex": "#BE185D",
+    "imagem": "/assets/oculos/op-112.jpg"
   },
   {
     "sku": "OP-113",
@@ -218,7 +230,8 @@
     "estoque": 10,
     "ativo": true,
     "cor_armacao": "Preto Fosco",
-    "cor_hex": "#1E293B"
+    "cor_hex": "#1E293B",
+    "imagem": "/assets/oculos/op-113.jpg"
   },
   {
     "sku": "OP-114",
@@ -235,7 +248,8 @@
     "estoque": 3,
     "ativo": true,
     "cor_armacao": "Prata Titânio",
-    "cor_hex": "#475569"
+    "cor_hex": "#475569",
+    "imagem": "/assets/oculos/op-114.jpg"
   },
   {
     "sku": "OP-115",
@@ -252,7 +266,8 @@
     "estoque": 6,
     "ativo": true,
     "cor_armacao": "Tartaruga e Dourado",
-    "cor_hex": "#78350F"
+    "cor_hex": "#78350F",
+    "imagem": "/assets/oculos/op-115.jpg"
   },
   {
     "sku": "OP-116",
@@ -269,7 +284,8 @@
     "estoque": 7,
     "ativo": true,
     "cor_armacao": "Cristal Translúcido",
-    "cor_hex": "#94A3B8"
+    "cor_hex": "#94A3B8",
+    "imagem": "/assets/oculos/op-116.jpg"
   },
   {
     "sku": "OP-117",
@@ -286,7 +302,8 @@
     "estoque": 4,
     "ativo": true,
     "cor_armacao": "Verde Oliva",
-    "cor_hex": "#3F6212"
+    "cor_hex": "#3F6212",
+    "imagem": "/assets/oculos/op-117.jpg"
   },
   {
     "sku": "OP-118",
@@ -303,7 +320,8 @@
     "estoque": 5,
     "ativo": true,
     "cor_armacao": "Rosé Acetinado",
-    "cor_hex": "#BE185D"
+    "cor_hex": "#BE185D",
+    "imagem": "/assets/oculos/op-118.jpg"
   },
   {
     "sku": "OP-119",
@@ -320,7 +338,8 @@
     "estoque": 6,
     "ativo": true,
     "cor_armacao": "Grafite Translúcido",
-    "cor_hex": "#334155"
+    "cor_hex": "#334155",
+    "imagem": "/assets/oculos/op-119.jpg"
   },
   {
     "sku": "OP-120",
@@ -337,7 +356,8 @@
     "estoque": 4,
     "ativo": true,
     "cor_armacao": "Dourado Escovado",
-    "cor_hex": "#B45309"
+    "cor_hex": "#B45309",
+    "imagem": "/assets/oculos/op-120.jpg"
   },
   {
     "sku": "OP-121",
@@ -354,7 +374,8 @@
     "estoque": 8,
     "ativo": true,
     "cor_armacao": "Azul Marinho Fosco",
-    "cor_hex": "#1E3A8A"
+    "cor_hex": "#1E3A8A",
+    "imagem": "/assets/oculos/op-121.jpg"
   },
   {
     "sku": "OP-122",
@@ -371,7 +392,8 @@
     "estoque": 3,
     "ativo": true,
     "cor_armacao": "Âmbar Mel",
-    "cor_hex": "#92400E"
+    "cor_hex": "#92400E",
+    "imagem": "/assets/oculos/op-122.jpg"
   },
   {
     "sku": "OP-123",
@@ -388,7 +410,8 @@
     "estoque": 2,
     "ativo": true,
     "cor_armacao": "Vinho e Dourado",
-    "cor_hex": "#881337"
+    "cor_hex": "#881337",
+    "imagem": "/assets/oculos/op-123.jpg"
   },
   {
     "sku": "OP-124",
@@ -405,6 +428,7 @@
     "estoque": 12,
     "ativo": true,
     "cor_armacao": "Verde Oliva Escuro",
-    "cor_hex": "#365314"
+    "cor_hex": "#365314",
+    "imagem": "/assets/oculos/op-124.jpg"
   }
 ]

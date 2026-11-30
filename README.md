@@ -1,6 +1,6 @@
-# Visagismo IA: Consultor Óptico Inteligente (Revisão v2)
+# Vértice Óptica: Consultoria Visagista & Armações (Revisão v2)
 
-Demonstração acadêmica de engenharia de software profissional com IA: um consultor óptico web que analisa uma selfie frontal, aplica regras determinísticas sobre um catálogo real em JSON (`24` SKUs) e recomenda de `1` a `3` armações compatíveis com observabilidade real no Langfuse.
+Demonstração acadêmica de engenharia de software profissional com IA: a Vértice Óptica oferece uma consultoria visagista web que analisa uma selfie frontal, aplica regras determinísticas sobre um catálogo real em JSON (`24` SKUs) e recomenda de `1` a `3` armações compatíveis com observabilidade real no Langfuse.
 
 > [!NOTE]
 > Esta é uma demonstração acadêmica. O fluxo normal usa o backend FastAPI; o Modo Demo é ilustrativo e só roda quando ativado pelo usuário. A validação jurídica e a avaliação empírica ainda têm pendências registradas na documentação.
@@ -22,9 +22,9 @@ Demonstração acadêmica de engenharia de software profissional com IA: um cons
 ---
 
 ## 2. Arquitetura e Stack (v2)
-- **Frontend:** HTML5 + Tailwind CSS + JavaScript (`visagismo_ia_consultor_ptico_inteligente_mvp.html` integrado via HTTP ao backend na Fase 4, sem chaves no navegador).
+- **Frontend:** HTML5 + Tailwind CSS + JavaScript em `frontend/index.html`, `frontend/styles.css` e `frontend/app.js`, com a identidade Vértice Óptica e emblema SVG original, servido pelo FastAPI na rota `/`, sem chaves no navegador. O protótipo monolítico original permanece na raiz como referência.
 - **Backend:** `Python` (`3.14`) + `FastAPI` + `Pydantic` (proxy de IA e descarte da imagem em memória RAM).
-- **Catálogo e Regras:** `/backend/data/catalogo.json` (`24` SKUs validados por schema Pydantic) + motor determinístico puro (`pytest`), sem banco de dados.
+- **Catálogo e Regras:** `/backend/data/catalogo.json` (`24` SKUs validados por schema Pydantic), com fotografias locais em `frontend/assets/oculos/`, + motor determinístico puro (`pytest`), sem banco de dados.
 - **IA Multimodal (`DEC-01`):** Gemini API, modelo padrão `gemini-3.5-flash-lite`, configurável por `GEMINI_MODEL` e `GEMINI_API_KEY` no `.env`. O backend usa transporte IPv4 no cliente HTTP.
 - **Observabilidade:** `Langfuse Python SDK 5.2.0` (`traces`, `spans`, `generations`, custo/latência e `create_score`), sem envio de imagem ou dados pessoais.
 

@@ -11,6 +11,7 @@ import uuid
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from backend.app.config import Settings, get_settings
 from backend.app.gemini_client import (
@@ -38,13 +39,16 @@ from backend.app.telemetry import TelemetryClient
 
 MAX_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB
 ROOT_DIR = Path(__file__).resolve().parents[2]
-FRONTEND_HTML = ROOT_DIR / "visagismo_ia_consultor_ptico_inteligente_mvp.html"
+FRONTEND_DIR = ROOT_DIR / "frontend"
+FRONTEND_HTML = FRONTEND_DIR / "index.html"
 
 app = FastAPI(
     title="Visagismo IA API",
     version="2.0.0",
     description="Proxy de analise facial com motor deterministico e observabilidade Langfuse.",
 )
+app.mount("/frontend", StaticFiles(directory=FRONTEND_DIR), name="frontend")
+app.mount("/assets", StaticFiles(directory=FRONTEND_DIR / "assets"), name="assets")
 
 
 def _sanitizar(texto: str) -> str:
