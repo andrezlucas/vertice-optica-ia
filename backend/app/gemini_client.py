@@ -142,7 +142,11 @@ class GeminiClient:
             "x-goog-api-key": self.api_key,
         }
         try:
-            async with httpx.AsyncClient(timeout=self.timeout_s) as client:
+            transport = httpx.AsyncHTTPTransport(local_address="0.0.0.0")
+            async with httpx.AsyncClient(
+                timeout=self.timeout_s,
+                transport=transport,
+            ) as client:
                 resp = await client.post(url, headers=headers, json=payload)
         except httpx.TimeoutException as exc:
             raise GeminiClientError(
