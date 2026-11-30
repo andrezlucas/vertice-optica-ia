@@ -7,6 +7,10 @@ from dataclasses import dataclass
 
 from dotenv import load_dotenv
 
+# Confirmar o ID atual em https://ai.google.dev/gemini-api/docs/pricing
+MODELO_GEMINI_PADRAO = "gemini-3.5-flash-lite"
+LANGFUSE_URL_PADRAO = "https://us.cloud.langfuse.com"
+
 
 @dataclass(frozen=True)
 class Settings:
@@ -21,17 +25,15 @@ class Settings:
 
 
 def get_settings() -> Settings:
-    """Carrega configuracoes atuais do .env e do ambiente do processo."""
-    load_dotenv(override=False)
+    """Carrega configuracoes atuais do .env (que prevalece sobre o terminal)."""
+    load_dotenv(override=True)
     return Settings(
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
-        gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
-        or "gemini-3.5-flash-lite",
+        gemini_model=os.getenv("GEMINI_MODEL", MODELO_GEMINI_PADRAO).strip()
+        or MODELO_GEMINI_PADRAO,
         langfuse_public_key=os.getenv("LANGFUSE_PUBLIC_KEY", "").strip(),
         langfuse_secret_key=os.getenv("LANGFUSE_SECRET_KEY", "").strip(),
-        langfuse_base_url=os.getenv(
-            "LANGFUSE_BASE_URL", "https://cloud.langfuse.com"
-        ).strip()
-        or "https://cloud.langfuse.com",
+        langfuse_base_url=os.getenv("LANGFUSE_BASE_URL", LANGFUSE_URL_PADRAO).strip()
+        or LANGFUSE_URL_PADRAO,
         demo_mode_allowed=os.getenv("DEMO_MODE_ALLOWED", "true").lower() == "true",
     )

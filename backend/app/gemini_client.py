@@ -121,7 +121,7 @@ def _extrair_texto_resposta(data: dict[str, Any]) -> str:
 class GeminiClient:
     """Cliente assincrono para extracao facial (VLM) e justificativas (LLM)."""
 
-    def __init__(self, api_key: str, model: str, timeout_s: float = 15.0) -> None:
+    def __init__(self, api_key: str, model: str, timeout_s: float = 45.0) -> None:
         self.api_key = api_key
         self.model = model
         self.timeout_s = timeout_s
