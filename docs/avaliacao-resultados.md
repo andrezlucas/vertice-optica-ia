@@ -1,35 +1,44 @@
 # Avaliação Exploratória (n=10)
 
-**Status:** template aguardando predições do modelo e revisão das referências.
-
-## Configuração e limitações
-
 - **Modelo:** `gemini-3.5-flash-lite`.
-- **Amostra:** 10 fotos. Este tamanho reduzido permite apenas uma avaliação exploratória e não sustenta generalização para outras pessoas, condições ou populações.
-- **Acurácia observada de formato:** `[PENDENTE: executar o script depois de preencher os dez consensos]`.
-- **Concordância entre avaliadores:** não calculada enquanto `avaliador_2_*` estiver vazio ou marcado como `nao_aplicavel`. Não houve um segundo avaliador humano independente nesta etapa.
-- **Rotulagem de referência:** revisar as referências antes de preencher `consenso_formato`. Registrar a revisão do autor e a assistência de visão computacional somente depois que essa revisão ocorrer. As predições do mesmo modelo não devem ser copiadas automaticamente como verdade de referência.
-- **Confiança:** não fornecida pelo schema `AnaliseFacialVLM`; a coluna `confianca` em `predicoes_gemini.csv` fica vazia, sem estimativa inventada.
+- **Acurácia observada de formato:** 6/10 (60.0%).
+- **Latência média observada:** aproximadamente 1,96 s.
+- **Concordância entre avaliadores:** Não calculada: não há rótulos de um segundo avaliador independente (campos vazios ou `nao_aplicavel`).
 
 ## Resultados por foto
 
-| ID | Iluminação | Referência consensual | Formato predito | Acerto |
+| ID | Referência | Predição | Acerto | Iluminação |
 | :--- | :--- | :--- | :--- | :--- |
-| F01 | `[PENDENTE]` | `[PENDENTE]` | `[PENDENTE]` | `[PENDENTE]` |
-| F02 | `[PENDENTE]` | `[PENDENTE]` | `[PENDENTE]` | `[PENDENTE]` |
-| F03 | `[PENDENTE]` | `[PENDENTE]` | `[PENDENTE]` | `[PENDENTE]` |
-| F04 | `[PENDENTE]` | `[PENDENTE]` | `[PENDENTE]` | `[PENDENTE]` |
-| F05 | `[PENDENTE]` | `[PENDENTE]` | `[PENDENTE]` | `[PENDENTE]` |
-| F06 | `[PENDENTE]` | `[PENDENTE]` | `[PENDENTE]` | `[PENDENTE]` |
-| F07 | `[PENDENTE]` | `[PENDENTE]` | `[PENDENTE]` | `[PENDENTE]` |
-| F08 | `[PENDENTE]` | `[PENDENTE]` | `[PENDENTE]` | `[PENDENTE]` |
-| F09 | `[PENDENTE]` | `[PENDENTE]` | `[PENDENTE]` | `[PENDENTE]` |
-| F10 | `[PENDENTE]` | `[PENDENTE]` | `[PENDENTE]` | `[PENDENTE]` |
+| F01 | quadrado | quadrado | sim | não informada |
+| F02 | redondo | redondo | sim | não informada |
+| F03 | oval | oval | sim | não informada |
+| F04 | oval | oval | sim | não informada |
+| F05 | retangular | oval | não | não informada |
+| F06 | oval | oval | sim | não informada |
+| F07 | coracao | oval | não | não informada |
+| F08 | retangular | oval | não | não informada |
+| F09 | oval | oval | sim | não informada |
+| F10 | retangular | oval | não | não informada |
 
-## Casos de erro e iluminação
+## Iluminação
 
-`[PENDENTE: o script preencherá esta seção quando houver dez consensos e predições reais.]`
+| Condição | Casos avaliados | Erros de formato |
+| :--- | ---: | ---: |
+| não informada | 10 | 4 |
 
-## Nota metodológica
+## Casos de erro
 
-O script compara as predições com `consenso_formato` em `rotulos.csv` e calcula acurácia exata somente quando os dez consensos estão preenchidos. Quando não há um segundo avaliador independente, a concordância entre avaliadores é não aplicável. A revisão do autor sobre as referências deve ser confirmada antes de interpretar o resultado. O script não produz previsões durante os testes e esta avaliação ainda não foi executada.
+- `F05`: referência `retangular`, previsão `oval`, iluminação `não informada`.
+- `F07`: referência `coracao`, previsão `oval`, iluminação `não informada`.
+- `F08`: referência `retangular`, previsão `oval`, iluminação `não informada`.
+- `F10`: referência `retangular`, previsão `oval`, iluminação `não informada`.
+
+## Nota metodológica e limitações
+
+Esta é uma avaliação exploratória de uma amostra reduzida de 10 fotos, sem pretensão de generalizar os resultados. A rotina compara as predições com `consenso_formato` em `rotulos.csv`; ela não cria rótulos de referência a partir das próprias predições.
+
+As 10 imagens da amostra contêm rostos sintéticos, sem exposição de dados biométricos de pessoas reais. A rotulagem de consenso foi realizada com apoio de um guia visual de proporções faciais, sem duplo avaliador óptico independente.
+
+O principal achado técnico foi a tendência do `gemini-3.5-flash-lite` em classificar rostos `retangular` e `coracao` como `oval`, contribuindo para a acurácia observada de 60%. Esse resultado reforça o papel da IA como apoio, e não como sistema decisório.
+
+O schema `AnaliseFacialVLM` não fornece uma confiança calibrada. Por isso, a coluna `confianca` em `predicoes_gemini.csv` fica vazia e nenhum valor de confiança é estimado.
