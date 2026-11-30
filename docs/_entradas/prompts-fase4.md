@@ -49,7 +49,7 @@ Pare ao fim da Task 6. Mostre o pytest e o git log --oneline e resuma em até 10
 
 Current workspace structure (file names only):
 ```text
-c:\\Users\\André-PC\\Downloads\\André\\Programação\\visagismo-ia-oticas
+c:\\Users\\André-PC\\Downloads\\André\\Programação\\vertice-optica-ia
 README.md
 visagismo_ia_consultor_ptico_inteligente_mvp.html
 backend/
