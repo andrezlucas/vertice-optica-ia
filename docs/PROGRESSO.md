@@ -1,6 +1,6 @@
 # Progresso da Revisão v2 (Visagismo IA)
 
-Última atualização: Fase 4, Tasks 5 e 6 concluídas.
+Última atualização: Fase 4, Tasks 1 a 6 e 8 concluídas; Task 7 bloqueada por dados de avaliação incompletos.
 
 ## Feito
 - **Fase 0 a Fase 3:** concluídas na branch `docs/revisao-v2`.
@@ -15,11 +15,12 @@
 - **Fase 4 (Task 5):** frontend integrado ao backend FastAPI, perguntas do quiz separadas e removidos subtom de pele, câmera traseira, chamada direta ao Gemini, fallback falso e trace simulado.
 - **Fase 4 (Task 6):** Modo Demo ativado explicitamente pelo usuário, rotulado nos resultados e atendido por endpoint determinístico sem imagem, Gemini, trace ou telemetria. Incluídos estados de erro e vazio e acessibilidade básica.
 - **Doc 10:** resumo do processo atualizado com os registros em `_entradas/` e o trabalho desta revisão.
+- **Fase 4 (Task 8):** README atualizado com passos de execução, criado [roteiro-apresentacao.md](roteiro-apresentacao.md) e documentadas as diferenças entre v1 e v2 em [gap-prototipo.md](gap-prototipo.md).
 
 ## O que falta
-- **Entradas do autor:** `docs/_entradas/documento-sugerido.md` e preenchimento das fotos em `backend/eval/fotos/` + `backend/eval/rotulos.csv` + `backend/eval/fontes.csv`.
-- **Fase 4 (restante):** Task 7 (script e avaliação do doc 05), Task 8 (`README` 3 passos, `roteiro-apresentacao.md`, `gap-prototipo.md`).
+- **Task 7:** pendente até corrigir a divergência de extensão em `backend/eval/fontes.csv`, esclarecer `F011.jpeg` e preencher os rótulos independentes e o consenso. A avaliação não foi executada e não há métricas.
+- **Entradas do autor:** `docs/_entradas/documento-sugerido.md` e confirmação dos dados do conjunto de avaliação descritos em [PERGUNTAS-ABERTAS.md](PERGUNTAS-ABERTAS.md).
 - **Fase 5:** verificação cruzada e `docs/11-melhorias-sugeridas.md`.
 
 ## Bloqueios
-- Nenhum bloqueio técnico no momento.
+- A Task 7 está bloqueada pelos dados incompletos do conjunto de avaliação. Detalhes em [PERGUNTAS-ABERTAS.md](PERGUNTAS-ABERTAS.md).

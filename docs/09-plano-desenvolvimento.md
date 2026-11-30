@@ -32,6 +32,9 @@ Este plano substitui o cronograma comercial de 7 dias por uma **fatia vertical m
 ---
 
 ## 3. Uso como Roteiro da Apresentação em Sala
+
+O roteiro detalhado está em [roteiro-apresentacao.md](roteiro-apresentacao.md).
+
 1. **Problema e Escopo:** mostrar `03-prd.md` e `fora-do-escopo.md` (por que sem banco/multi-loja).
 2. **Diagnóstico e Decisões:** mostrar `00-diagnostico.md` e `decisoes.md` (erros da IA original corrigidos).
 3. **Spec antes do Código:** mostrar `01-regras-de-negocio.md`, `02-sdd.md` e o histórico de commits pequenos.

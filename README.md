@@ -3,7 +3,7 @@
 Demonstração acadêmica de engenharia de software profissional com IA: um consultor óptico web que analisa uma selfie frontal, aplica regras determinísticas sobre um catálogo real em JSON (`24` SKUs) e recomenda de `1` a `3` armações compatíveis com observabilidade real no Langfuse.
 
 > [!NOTE]
-> Este repositório prioriza especificação antes do código, decisões arquiteturais registradas, testes automatizados, commits atômicos e observabilidade real. O código executável da fatia vertical mínima será entregue na Fase 4 conforme [09-plano-desenvolvimento.md](docs/09-plano-desenvolvimento.md).
+> Esta é uma demonstração acadêmica. O fluxo normal usa o backend FastAPI; o Modo Demo é ilustrativo e só roda quando ativado pelo usuário. A validação jurídica e a avaliação empírica ainda têm pendências registradas na documentação.
 
 ---
 
@@ -25,12 +25,44 @@ Demonstração acadêmica de engenharia de software profissional com IA: um cons
 - **Frontend:** HTML5 + Tailwind CSS + JavaScript (`visagismo_ia_consultor_ptico_inteligente_mvp.html` integrado via HTTP ao backend na Fase 4, sem chaves no navegador).
 - **Backend:** `Python` (`3.14`) + `FastAPI` + `Pydantic` (proxy de IA e descarte da imagem em memória RAM).
 - **Catálogo e Regras:** `/backend/data/catalogo.json` (`24` SKUs validados por schema Pydantic) + motor determinístico puro (`pytest`), sem banco de dados.
-- **IA Multimodal (`DEC-01`):** Gemini API (configurada via `GEMINI_MODEL` e `GEMINI_API_KEY` no `.env`) com saída estruturada validada.
-- **Observabilidade:** `Langfuse Python SDK v3+` (`traces`, `spans`, `generations`, custo/latência e `create_score`).
+- **IA Multimodal (`DEC-01`):** Gemini API, modelo padrão `gemini-3.5-flash-lite`, configurável por `GEMINI_MODEL` e `GEMINI_API_KEY` no `.env`. O backend usa transporte IPv4 no cliente HTTP.
+- **Observabilidade:** `Langfuse Python SDK 5.2.0` (`traces`, `spans`, `generations`, custo/latência e `create_score`), sem envio de imagem ou dados pessoais.
+
+## 3 passos para executar
+
+Execute os comandos a partir da raiz do repositório.
+
+### 1. Criar e ativar o ambiente, instalar dependências
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r backend\requirements.txt
+```
+
+No macOS ou Linux, ative o ambiente com `source .venv/bin/activate`. Use o Python e o pip desse ambiente.
+
+### 2. Configurar o arquivo `.env`
+
+Copie `.env.example` para `.env` e preencha `GEMINI_API_KEY` para habilitar o fluxo de análise real. O padrão é `GEMINI_MODEL=gemini-3.5-flash-lite`; o valor pode ser substituído no `.env`. As chaves Langfuse são opcionais, e a aplicação registra um aviso se estiverem ausentes.
+
+```powershell
+Copy-Item .env.example .env
+```
+
+No macOS ou Linux, use `cp .env.example .env`.
+
+### 3. Iniciar a aplicação
+
+```powershell
+python -m uvicorn backend.app.main:app --reload
+```
+
+Abra `http://127.0.0.1:8000`. Para executar os testes automatizados, use `python -m pytest` na raiz do repositório. Os testes usam mocks e não chamam Gemini nem Langfuse.
 
 ---
 
-## 3. Índice da Documentação v2
+## Índice da Documentação v2
 
 - [00. Diagnóstico Técnico e de Produto](docs/00-diagnostico.md)
 - [Decisões Arquiteturais e de Produto](docs/decisoes.md) | [Perguntas Abertas](docs/PERGUNTAS-ABERTAS.md) | [Fora do Escopo](docs/fora-do-escopo.md)
@@ -44,4 +76,5 @@ Demonstração acadêmica de engenharia de software profissional com IA: um cons
 - [08. Design System, Wireframes e Acessibilidade (1 Página)](docs/08-design.md)
 - [09. Plano de Desenvolvimento](docs/09-plano-desenvolvimento.md)
 - [10. Resumo do Processo](docs/10-resumo-processo.md)
+- [Roteiro de Apresentação](docs/roteiro-apresentacao.md) | [Diferenças entre protótipos v1 e v2](docs/gap-prototipo.md)
 - Entradas e Acompanhamento: [Progresso](docs/PROGRESSO.md), [Prompts Originais](docs/_entradas/prompts-gemini.md), [Documento Sugerido](docs/_entradas/documento-sugerido.md)
