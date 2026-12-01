@@ -1,6 +1,6 @@
 # 00. Diagnóstico Técnico e de Produto
 
-Revisão crítica dos artefatos iniciais do projeto **Visagismo IA** ([README.md](../README.md), [01-regras-de-negocio.md](01-regras-de-negocio.md), [02-arquitetura.md](02-arquitetura.md), [03-conceito-design.md](03-conceito-design.md), [04-tasks-desenvolvimento.md](04-tasks-desenvolvimento.md), [visagismo_ia_consultor_ptico_inteligente_mvp.html](../visagismo_ia_consultor_ptico_inteligente_mvp.html)) em confronto com o histórico de geração e o pedido acadêmico registrados em [prompts-gemini.md](_entradas/prompts-gemini.md).
+Revisão crítica dos artefatos iniciais do projeto **Visagismo IA** ([README.md](../README.md), [01-regras-de-negocio.md](01-regras-de-negocio.md), [02-arquitetura.md](02-arquitetura.md), [03-conceito-design.md](03-conceito-design.md), [04-tasks-desenvolvimento.md](04-tasks-desenvolvimento.md), [visagismo_ia_consultor_ptico_inteligente_mvp.html](../prototypes/visagismo_ia_consultor_ptico_inteligente_mvp.html)) em confronto com o histórico de geração e o pedido acadêmico registrados em [prompts-gemini.md](_entradas/prompts-gemini.md).
 
 ---
 

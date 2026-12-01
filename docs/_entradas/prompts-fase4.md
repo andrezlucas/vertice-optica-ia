@@ -51,7 +51,7 @@ Current workspace structure (file names only):
 ```text
 c:\\Users\\André-PC\\Downloads\\André\\Programação\\vertice-optica-ia
 README.md
-visagismo_ia_consultor_ptico_inteligente_mvp.html
+prototypes/visagismo_ia_consultor_ptico_inteligente_mvp.html
 backend/
 	requirements.txt
 	app/

@@ -137,7 +137,8 @@ frontend/
   app.js               fluxo de tela, câmera, API e renderização
   assets/oculos/       fotografias ilustrativas e créditos
 docs/                  requisitos, decisões, arquitetura, privacidade e avaliação
-visagismo_ia_consultor_ptico_inteligente_mvp.html
+prototypes/
+  visagismo_ia_consultor_ptico_inteligente_mvp.html
                        protótipo monolítico original, mantido como referência
 ```
 
