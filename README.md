@@ -3,7 +3,7 @@
 Demonstração acadêmica de uma aplicação web que recebe uma selfie, identifica atributos geométricos do rosto com um modelo multimodal e recomenda até três armações de um catálogo local. A escolha dos produtos é feita por regras determinísticas no backend; a IA não seleciona nem inventa SKUs.
 
 > [!IMPORTANT]
-> Este projeto é um protótipo acadêmico, não um produto clínico ou comercial. As regras ópticas e a matriz de visagismo são heurísticas ainda não validadas por profissional óptico/visagista, e o fluxo de privacidade requer revisão jurídica antes de uso fora da demonstração. Na avaliação exploratória documentada, o modelo acertou 6 de 10 formatos (60%) em uma amostra pequena de rostos sintéticos; isso não comprova desempenho generalizável. Consulte [avaliação e limitações](docs/avaliacao-resultados.md).
+> Protótipo acadêmico desenvolvido para demonstração arquitetural, não destinado a uso clínico ou comercial sem validação profissional óptica e revisão jurídica de privacidade. Na avaliação exploratória inicial com rostos sintéticos (`n=10`, acurácia de 60% com tendência à classe `oval`), identificou-se a necessidade de limitar o modelo à extração de atributos e manter toda a seleção de produtos sob regras determinísticas no backend. Detalhes em [avaliação e limitações](docs/avaliacao-resultados.md).
 
 ## O que a aplicação faz
 
