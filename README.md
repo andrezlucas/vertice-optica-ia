@@ -74,7 +74,7 @@ No PowerShell:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r backend\requirements.txt
+python -m pip install -r backend/requirements.txt
 ```
 
 No macOS/Linux, ative com `source .venv/bin/activate` e instale com `python -m pip install -r backend/requirements.txt`.
