@@ -1,9 +1,9 @@
-# Vértice Óptica — Consultoria Visagista com IA
+# Vértice Óptica: Consultoria Visagista com IA
 
-Demonstração acadêmica de uma aplicação web que recebe uma selfie, identifica atributos geométricos do rosto com um modelo multimodal e recomenda até três armações de um catálogo local. A escolha dos produtos é feita por regras determinísticas no backend; a IA não seleciona nem inventa SKUs.
+Aplicação web de visagismo óptico desenvolvida durante a Residência Tecnológica (Porto Digital/Deloitte) que recebe uma selfie, identifica atributos geométricos do rosto com um modelo multimodal e recomenda até três armações de um catálogo local. A escolha dos produtos é feita por regras determinísticas no backend; a IA não seleciona nem inventa SKUs.
 
 > [!IMPORTANT]
-> Protótipo acadêmico desenvolvido para demonstração arquitetural, não destinado a uso clínico ou comercial sem validação profissional óptica e revisão jurídica de privacidade. Na avaliação exploratória inicial com rostos sintéticos (`n=10`, acurácia de 60% com tendência à classe `oval`), identificou-se a necessidade de limitar o modelo à extração de atributos e manter toda a seleção de produtos sob regras determinísticas no backend. Detalhes em [avaliação e limitações](docs/avaliacao-resultados.md).
+> Projeto desenvolvido com foco em arquitetura de IA aplicada, não destinado a uso clínico ou comercial sem validação profissional óptica e revisão jurídica de privacidade. Na avaliação exploratória inicial com rostos sintéticos (`n=10`, acurácia de 60% com tendência à classe `oval`), identificou-se a necessidade de limitar o modelo à extração de atributos e manter toda a seleção de produtos sob regras determinísticas no backend. Detalhes em [avaliação e limitações](docs/avaliacao-resultados.md).
 
 ## O que a aplicação faz
 
